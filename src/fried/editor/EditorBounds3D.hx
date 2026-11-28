@@ -7,7 +7,7 @@ import fried.scene.GameObject;
 import fried.scene.MeshRenderer;
 import fried.scene.Transform3D;
 
-// Where an object with a Transform3D lands on the frame through the editor's 3D camera: the box a click on it is tested against, its distance, its origin, and where one more unit of each of its coordinates would land, which is what a gizmo's arrows follow.
+// Where an object with a Transform3D lands on the frame through the editor's 3D camera: the box a click on it is tested against, its distance and its origin. It also gives, in the world, what the editor draws and drags a gizmo from: the middle of its mesh, the turn and scale of its parent, which its x, y and z are in the space of, and its own turn.
 class EditorBounds3D {
 	static inline var MARKER_SIZE:Float = 16.0;
 
@@ -27,10 +27,13 @@ class EditorBounds3D {
 		var top = originY - MARKER_SIZE / 2;
 		var right = originX + MARKER_SIZE / 2;
 		var bottom = originY + MARKER_SIZE / 2;
+		var centerX = node.worldX;
+		var centerY = node.worldY;
+		var centerZ = node.worldZ;
+		Rotation.toMatrix(node.worldRotationX, node.worldRotationY, node.worldRotationZ, turn);
 		var instance = object.getComponent(MeshRenderer);
 		if (instance != null && instance.mesh != null) {
 			var mesh = instance.mesh;
-			Rotation.toMatrix(node.worldRotationX, node.worldRotationY, node.worldRotationZ, turn);
 			var isFirst = true;
 			for (corner in 0...8) {
 				var x = ((corner & 1) != 0 ? mesh.maxX : mesh.minX) * node.worldScaleX;
@@ -55,6 +58,21 @@ class EditorBounds3D {
 					bottom = Math.max(bottom, camera.projectedY);
 				}
 			}
+			var middleX = (mesh.minX + mesh.maxX) / 2 * node.worldScaleX;
+			var middleY = (mesh.minY + mesh.maxY) / 2 * node.worldScaleY;
+			var middleZ = (mesh.minZ + mesh.maxZ) / 2 * node.worldScaleZ;
+			centerX = node.worldX + turn[0] * middleX + turn[1] * middleY + turn[2] * middleZ;
+			centerY = node.worldY + turn[3] * middleX + turn[4] * middleY + turn[5] * middleZ;
+			centerZ = node.worldZ + turn[6] * middleX + turn[7] * middleY + turn[8] * middleZ;
+		}
+
+		var parent = Std.downcast(node.parent, Transform3D);
+		var parentScale = [1.0, 1.0, 1.0];
+		if (parent != null) {
+			Rotation.toMatrix(parent.worldRotationX, parent.worldRotationY, parent.worldRotationZ, parentTurn);
+			parentScale = [parent.worldScaleX, parent.worldScaleY, parent.worldScaleZ];
+		} else {
+			Rotation.toMatrix(0.0, 0.0, 0.0, parentTurn);
 		}
 
 		return {
@@ -69,36 +87,13 @@ class EditorBounds3D {
 			worldX: node.worldX,
 			worldY: node.worldY,
 			worldZ: node.worldZ,
-			axes: axesOf(node, camera, width, height)
+			centerX: centerX,
+			centerY: centerY,
+			centerZ: centerZ,
+			parentTurn: parentTurn.copy(),
+			parentScale: parentScale,
+			turn: turn.copy()
 		};
-	}
-
-	// The transform's x, y and z are in the space of its parent, so one more unit of each goes along the parent's axes, as long and as turned as the parent makes them. Empty when any of them falls behind the camera.
-	static function axesOf(node:Transform3D, camera:Camera3D, width:Float, height:Float):Array<Dynamic> {
-		var parent = Std.downcast(node.parent, Transform3D);
-		var scaleX = 1.0;
-		var scaleY = 1.0;
-		var scaleZ = 1.0;
-		if (parent != null) {
-			Rotation.toMatrix(parent.worldRotationX, parent.worldRotationY, parent.worldRotationZ, parentTurn);
-			scaleX = parent.worldScaleX;
-			scaleY = parent.worldScaleY;
-			scaleZ = parent.worldScaleZ;
-		} else {
-			Rotation.toMatrix(0.0, 0.0, 0.0, parentTurn);
-		}
-		var axes:Array<Dynamic> = [];
-		for (axis in 0...3) {
-			var length = axis == 0 ? scaleX : (axis == 1 ? scaleY : scaleZ);
-			var tipX = node.worldX + parentTurn[axis] * length;
-			var tipY = node.worldY + parentTurn[3 + axis] * length;
-			var tipZ = node.worldZ + parentTurn[6 + axis] * length;
-			if (!camera.project(tipX, tipY, tipZ, width, height)) {
-				return [];
-			}
-			axes.push({x: camera.projectedX, y: camera.projectedY});
-		}
-		return axes;
 	}
 }
 #end
