@@ -25,20 +25,31 @@ function(fried_build_import_tool out_tool)
         endif()
     endif()
 
-    execute_process(
-        COMMAND ${_host_env} ${CMAKE_COMMAND} -S ${_engine_dir}/tools/fried_import -B ${_tool_dir}
-        RESULT_VARIABLE _configured
-        OUTPUT_QUIET
-        ERROR_VARIABLE _tool_log
-    )
-    if(_configured EQUAL 0)
-        execute_process(
-            COMMAND ${_host_env} ${CMAKE_COMMAND} --build ${_tool_dir}
-            RESULT_VARIABLE _built
-            OUTPUT_QUIET
-            ERROR_VARIABLE _tool_log
-        )
-    endif()
+    # A configured tool tree regenerates itself when the tool's own CMakeLists.txt changes, so it is only configured when there is none, and one that fails to build is made again from nothing.
+    foreach(_attempt 1 2)
+        set(_configured 0)
+        if(NOT EXISTS ${_tool_dir}/CMakeCache.txt)
+            execute_process(
+                COMMAND ${_host_env} ${CMAKE_COMMAND} -S ${_engine_dir}/tools/fried_import -B ${_tool_dir}
+                RESULT_VARIABLE _configured
+                OUTPUT_QUIET
+                ERROR_VARIABLE _tool_log
+            )
+        endif()
+        set(_built 1)
+        if(_configured EQUAL 0)
+            execute_process(
+                COMMAND ${_host_env} ${CMAKE_COMMAND} --build ${_tool_dir}
+                RESULT_VARIABLE _built
+                OUTPUT_QUIET
+                ERROR_VARIABLE _tool_log
+            )
+        endif()
+        if(_configured EQUAL 0 AND _built EQUAL 0)
+            break()
+        endif()
+        file(REMOVE_RECURSE ${_tool_dir})
+    endforeach()
     if(NOT _configured EQUAL 0 OR NOT _built EQUAL 0)
         message(FATAL_ERROR "The asset import tool could not be built for this machine, which takes a C++17 compiler:\n${_tool_log}")
     endif()
