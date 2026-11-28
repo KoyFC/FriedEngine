@@ -31,9 +31,21 @@ class EditorBounds3D {
 		var centerY = node.worldY;
 		var centerZ = node.worldZ;
 		Rotation.toMatrix(node.worldRotationX, node.worldRotationY, node.worldRotationZ, turn);
+		var box:Null<Array<Float>> = null;
 		var instance = object.getComponent(MeshRenderer);
 		if (instance != null && instance.mesh != null) {
 			var mesh = instance.mesh;
+			var sx = node.worldScaleX;
+			var sy = node.worldScaleY;
+			var sz = node.worldScaleZ;
+			box = [
+				Math.min(mesh.minX * sx, mesh.maxX * sx),
+				Math.min(mesh.minY * sy, mesh.maxY * sy),
+				Math.min(mesh.minZ * sz, mesh.maxZ * sz),
+				Math.max(mesh.minX * sx, mesh.maxX * sx),
+				Math.max(mesh.minY * sy, mesh.maxY * sy),
+				Math.max(mesh.minZ * sz, mesh.maxZ * sz)
+			];
 			var isFirst = true;
 			for (corner in 0...8) {
 				var x = ((corner & 1) != 0 ? mesh.maxX : mesh.minX) * node.worldScaleX;
@@ -92,7 +104,8 @@ class EditorBounds3D {
 			centerZ: centerZ,
 			parentTurn: parentTurn.copy(),
 			parentScale: parentScale,
-			turn: turn.copy()
+			turn: turn.copy(),
+			box: box
 		};
 	}
 }

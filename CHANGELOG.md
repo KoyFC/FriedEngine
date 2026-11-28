@@ -19,7 +19,7 @@ All notable changes to Fried Engine are written here, newest version first.
 ### Changed
 - A root `modules` choice that a platform cannot run, such as `box2d` on the DS, makes that platform use the module's default instead of failing the build.
 - The 2D physics classes are in `fried.physics2d` and have a 2D suffix: `Collider2D`, `Body2D` (was `KinematicBody`), `Physics2D` and `RaycastHit2D`. Scenes name the components `Collider2D` and `Body2D`, and `fried_import migrate-scenes` writes them.
-- The editor protocol is 9: `schema` carries the modules and the module and backend of each class, and `bounds3D` carries, in the world, the middle of an object's mesh and the turn and scale of its parent and its own turn, which the editor's 3D gizmos are drawn and dragged from, in place of the axes already projected on the frame.
+- The editor protocol is 9: `schema` carries the modules and the module and backend of each class, and `bounds3D` carries, in the world, the middle of an object's mesh and the turn and scale of its parent and its own turn and the extent of its mesh in its own axes (`box`), which the editor's 3D gizmos are drawn and dragged from, in place of the axes already projected on the frame.
 - The old per-platform layout of `project.fried` still builds with a warning.
 - The fx-CG50 audio warning now comes from the `audio` module.
 
