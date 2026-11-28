@@ -108,6 +108,7 @@ class SceneLoader {
 				throw 'The scene camera "$cameraId" is not an object with a Camera or a Camera3D.';
 			}
 		}
+		scene.assignScreenCameras();
 		return scene;
 	}
 

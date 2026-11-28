@@ -14,6 +14,8 @@ All notable changes to Fried Engine are written here, newest version first.
 - Modules (`modules.json`): `physics2d`, `audio` and a planned `physics3d` with Jolt, each backend naming the platforms it runs on. Components of a backend a platform does not use are left out of its scenes and of the Haxe build.
 - Build profiles: `platforms` in `project.fried` is a map with one profile per platform, holding its optimization, packaging keys and `modules`. See [Build profiles](https://koyfc.github.io/FriedEngine/architecture/build-profiles/).
 
+- `Canvas` and `Camera` have a `screen` (`Top` or `Bottom`) for the DS and the 3DS: a canvas on the bottom screen is drawn, laid out and given input there, and a camera set to it draws the world on it. The game opens the bottom screen when a scene needs it, see [Game objects](https://koyfc.github.io/FriedEngine/architecture/game-objects/).
+
 ### Changed
 - A root `modules` choice that a platform cannot run, such as `box2d` on the DS, makes that platform use the module's default instead of failing the build.
 - The 2D physics classes are in `fried.physics2d` and have a 2D suffix: `Collider2D`, `Body2D` (was `KinematicBody`), `Physics2D` and `RaycastHit2D`. Scenes name the components `Collider2D` and `Body2D`, and `fried_import migrate-scenes` writes them.

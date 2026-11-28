@@ -31,7 +31,6 @@ import fried.scene.SceneManager;
 class SandboxShell extends Component {
 	var window:Window;
 	var renderer:Renderer;
-	var secondWindow:Window;
 	var secondRenderer:Renderer;
 	var beep:Sound;
 	var music:Music;
@@ -106,10 +105,8 @@ class SandboxShell extends Component {
 		// The editor shows one screen, so the overlay stays on it there.
 		#if !fried_editor
 		if (Window.maxCount > 1) {
-			secondWindow = new Window(Project.windowTitle(), 320, 240);
-			secondRenderer = Application.createRenderer(secondWindow, Project.vsync());
-			secondRenderer.drawColor = Color.rgb(32, 24, 24);
-			Log.success('Second window created: ${secondRenderer.width}x${secondRenderer.height}, so the debug overlay moves to it');
+			secondRenderer = Bootstrap.bottomRenderer();
+			Log.success('Bottom screen found: ${secondRenderer.width}x${secondRenderer.height}, so the debug overlay moves to it');
 		}
 		#end
 
@@ -201,11 +198,7 @@ class SandboxShell extends Component {
 
 	override function onDestroy():Void {
 		Log.info('Draw queue pool ended at ${DrawQueue.capacity} commands');
-		if (secondRenderer != null) {
-			Application.destroyRenderer(secondRenderer);
-			secondRenderer = null;
-			secondWindow.destroy();
-		}
+		secondRenderer = null;
 		debugScene.destroy();
 		music.destroy();
 		Log.success("Fried Engine sandbox run complete");

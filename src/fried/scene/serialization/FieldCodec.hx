@@ -10,6 +10,7 @@ import fried.graphics3d.MeshFile;
 import fried.graphics3d.PlaneOrientation;
 import fried.physics2d.BodyType;
 import fried.physics2d.ShapeType;
+import fried.scene.Screen;
 import fried.graphics.Texture;
 import fried.io.Filesystem;
 import fried.ui.HtmlSource;
@@ -21,6 +22,7 @@ class FieldCodec {
 	static var orientationNames:Array<String> = ["FaceX", "FaceY", "FaceZ"];
 	static var bodyTypeNames:Array<String> = ["Static", "Kinematic", "Dynamic"];
 	static var shapeTypeNames:Array<String> = ["Box", "Circle", "Capsule", "Polygon"];
+	static var screenNames:Array<String> = ["Top", "Bottom"];
 
 	public static function has(data:Dynamic, name:String):Bool {
 		return data != null && Reflect.hasField(data, name);
@@ -40,6 +42,7 @@ class FieldCodec {
 			case Orientation: orientationNames.copy();
 			case Body: bodyTypeNames.copy();
 			case Shape: shapeTypeNames.copy();
+			case ScreenSide: screenNames.copy();
 			case _: [];
 		}
 	}
@@ -125,6 +128,14 @@ class FieldCodec {
 			case "Capsule": ShapeType.Capsule;
 			case "Polygon": ShapeType.Polygon;
 			case _: invalid(field, "one of " + shapeTypeNames.join(", "));
+		}
+	}
+
+	public static function toScreen(value:Dynamic, field:String):Screen {
+		return switch (value) {
+			case "Top": Screen.Top;
+			case "Bottom": Screen.Bottom;
+			case _: invalid(field, "one of " + screenNames.join(", "));
 		}
 	}
 
@@ -284,6 +295,10 @@ class FieldCodec {
 		return shapeTypeNames[cast value];
 	}
 
+	public static function fromScreen(value:Screen):Dynamic {
+		return screenNames[cast value];
+	}
+
 	public static function fromOrientation(value:PlaneOrientation):Dynamic {
 		return orientationNames[cast value];
 	}
@@ -354,6 +369,10 @@ class FieldCodec {
 
 	public static function zeroShapeType():ShapeType {
 		return ShapeType.Box;
+	}
+
+	public static function zeroScreen():Screen {
+		return Screen.Top;
 	}
 
 	public static function zeroOrientation():PlaneOrientation {

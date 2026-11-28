@@ -4,6 +4,7 @@ import fried.graphics.Color;
 import fried.graphics.Renderer;
 import fried.io.Filesystem;
 import fried.scene.Scene;
+import fried.scene.Screen;
 import fried.scene.SceneLayer;
 import fried.scene.SceneManager;
 import fried.scene.serialization.LoadContext;
@@ -16,6 +17,18 @@ import fried.scene.serialization.SceneLoader;
 class Bootstrap {
 	public static var window(default, null):Window;
 	public static var renderer(default, null):Renderer;
+
+	static var bottom:Null<Renderer>;
+
+	// The renderer of the bottom screen of a console with two, made the first time something needs it, or null where the platform has one screen. The window is the screen, so its size is the screen's.
+	public static function bottomRenderer():Null<Renderer> {
+		if (bottom == null && Window.maxCount > 1) {
+			var bottomWindow = new Window(Project.windowTitle(), 320, 240);
+			bottom = Application.createRenderer(bottomWindow, Project.vsync());
+			bottom.drawColor = Color.rgb(24, 24, 32);
+		}
+		return bottom;
+	}
 
 	#if fried_editor
 	// The scene to open instead of the one project.fried names, which is how the editor starts a game from the scene it is showing.
@@ -72,6 +85,12 @@ class Bootstrap {
 			SceneManager.register(name, function(context) {
 				var scene = SceneLoader.loadNamed(name, renderer);
 				context.pushLayer(renderer, new SceneLayer(scene));
+				if (scene.usesScreen(Screen.Bottom)) {
+					var bottomScreen = bottomRenderer();
+					if (bottomScreen != null) {
+						context.pushLayer(bottomScreen, new SceneLayer(scene, scene.name + " bottom", Screen.Bottom));
+					}
+				}
 				context.onUnload(scene.destroy);
 				#if fried_editor
 				if (observer != null) {

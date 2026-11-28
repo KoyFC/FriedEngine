@@ -14,6 +14,7 @@ enum abstract FieldKind(String) to String {
 	var Orientation = "orientation";
 	var Body = "bodytype";
 	var Shape = "shapetype";
+	var ScreenSide = "screen";
 	var MeshRef = "mesh";
 	var MaterialRef = "material";
 	var ObjectRef = "object";

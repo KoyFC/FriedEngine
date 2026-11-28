@@ -8,11 +8,15 @@ import fried.graphics.CameraView;
 class Camera extends Component {
 	public var zoom(default, set):Single;
 
+	// A scene draws its world through the camera its file names on the top screen, and through the first of its cameras that is on the bottom one on a console with two screens. A scene that has none leaves the world off the bottom screen.
+	public var screen:Screen;
+
 	static inline var MIN_ZOOM:Single = 0.01;
 
 	public function new(zoom:Single = 1.0) {
 		super();
 		this.zoom = zoom;
+		screen = Screen.Top;
 	}
 
 	// What the draw queue reads, written before the scene is drawn.

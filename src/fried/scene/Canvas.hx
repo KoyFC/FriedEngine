@@ -8,9 +8,13 @@ package fried.scene;
 class Canvas extends Component {
 	public var layer(default, set):Int;
 
+	// The screen of a console with two that it is drawn on, and where it gets its input from. The layout of what is under it follows that screen's size.
+	public var screen:Screen;
+
 	public function new(layer:Int = 1) {
 		super();
 		this.layer = layer;
+		screen = Screen.Top;
 	}
 
 	override function hookFlags():Int {

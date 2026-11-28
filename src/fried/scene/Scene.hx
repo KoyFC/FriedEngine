@@ -35,6 +35,13 @@ class Scene {
 	// What the scene's meshes are drawn through. A scene has a camera or a camera3D, and two scenes loaded together give a game both.
 	public var camera3D:Null<Camera3D>;
 
+	// What the world is drawn through on the bottom screen of a console with two, the first camera of the scene that is set to it, which a scene that does not have one does not draw the world on it for.
+	public var bottomCamera:Null<Camera>;
+
+	// The size of the bottom screen, which what is laid out under a canvas set to it follows. Zero until a layer of that screen has given one.
+	public var bottomWidth(default, null):Int;
+	public var bottomHeight(default, null):Int;
+
 	#if fried_editor
 	// The editor's 3D view leaves out what is drawn flat, and its 2D view leaves out the meshes.
 	public var isFlatHidden:Bool = false;
@@ -80,6 +87,8 @@ class Scene {
 		this.name = name;
 		viewWidth = 0;
 		viewHeight = 0;
+		bottomWidth = 0;
+		bottomHeight = 0;
 		objectCount = 0;
 		byId = new Map();
 		updateList = [];
@@ -123,6 +132,54 @@ class Scene {
 		viewWidth = width;
 		viewHeight = height;
 		notifyView(root);
+	}
+
+	@:allow(fried.scene.SceneLayer)
+	function setBottomView(width:Int, height:Int):Void {
+		if (width == bottomWidth && height == bottomHeight) {
+			return;
+		}
+		bottomWidth = width;
+		bottomHeight = height;
+		notifyView(root);
+	}
+
+	// Finds the camera that draws the bottom screen. Run once the scene is loaded, and again when its cameras change.
+	public function assignScreenCameras():Void {
+		bottomCamera = findBottomCamera(root);
+	}
+
+	function findBottomCamera(node:Transform):Null<Camera> {
+		var found = node.gameObject.getComponent(Camera);
+		if (found != null && found.screen == Screen.Bottom) {
+			return found;
+		}
+		for (child in node.children) {
+			found = findBottomCamera(child);
+			if (found != null) {
+				return found;
+			}
+		}
+		return null;
+	}
+
+	// Whether anything of the scene is drawn on a screen, which is what tells a game that it needs that screen.
+	public function usesScreen(screen:Screen):Bool {
+		if (areListsDirty) {
+			rebuildLists();
+		}
+		if (screen == Screen.Top) {
+			return true;
+		}
+		if (bottomCamera != null) {
+			return true;
+		}
+		for (bucket in canvasBuckets) {
+			if (bucket.canvas.screen == screen) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	function notifyView(node:Transform):Void {
@@ -368,35 +425,39 @@ class Scene {
 		}
 	}
 
-	public function draw(renderer:Renderer):Void {
+	public function draw(renderer:Renderer, screen:Screen = Screen.Top):Void {
 		if (areListsDirty) {
 			rebuildLists();
 		}
 		DrawQueue.currentRenderTarget = renderer;
-		if (camera != null) {
-			camera.updateView();
+		var isTop = screen == Screen.Top;
+		var view = isTop ? camera : bottomCamera;
+		if (view != null) {
+			view.updateView();
 		}
-		DrawQueue.currentCamera = camera != null ? camera.view : null;
-		var list = drawList;
-		var count = list.length;
-		var index = 0;
-		while (index < count) {
-			var node = list[index];
-			if (node.isOn) {
-				#if fried_editor
-				if (isFlatHidden && !node.gameObject.transform.isPlaced3D()) {
-					index++;
-					continue;
+		DrawQueue.currentCamera = view != null ? view.view : null;
+		if (view != null || isTop) {
+			var list = drawList;
+			var count = list.length;
+			var index = 0;
+			while (index < count) {
+				var node = list[index];
+				if (node.isOn) {
+					#if fried_editor
+					if (isFlatHidden && !node.gameObject.transform.isPlaced3D()) {
+						index++;
+						continue;
+					}
+					#end
+					node.draw();
 				}
-				#end
-				node.draw();
+				index++;
 			}
-			index++;
 		}
 		#if fried_editor
 		if (!isMeshesHidden) {
 		#end
-			if (camera3D != null && camera3D.isOn && meshList.length > 0) {
+			if (isTop && camera3D != null && camera3D.isOn && meshList.length > 0) {
 				var camera2D = DrawQueue.currentCamera;
 				DrawQueue.currentCamera = null;
 				MeshPass.draw(camera3D, firstLight(), meshList, renderer.width, renderer.height);
@@ -406,22 +467,22 @@ class Scene {
 		}
 		#end
 		if (canvasBuckets.length > 0) {
-			drawCanvasLayers();
+			drawCanvasLayers(screen, view);
 		}
 	}
 
 	// Each canvas layer draws after the world and the meshes, in screen space, in a draw order slot of its own.
-	function drawCanvasLayers():Void {
+	function drawCanvasLayers(screen:Screen, view:Null<Camera>):Void {
 		var world = DrawQueue.currentLayerIndex;
 		var slot = 1;
 		for (bucket in canvasBuckets) {
-			if (!bucket.canvas.isOn) {
+			if (!bucket.canvas.isOn || bucket.canvas.screen != screen) {
 				continue;
 			}
 			DrawQueue.currentLayerIndex = world + slot;
 			slot++;
 			#if fried_editor
-			DrawQueue.currentCamera = isCanvasInWorld && camera != null ? camera.view : null;
+			DrawQueue.currentCamera = isCanvasInWorld && view != null ? view.view : null;
 			#else
 			DrawQueue.currentCamera = null;
 			#end
@@ -437,7 +498,7 @@ class Scene {
 			}
 		}
 		DrawQueue.currentLayerIndex = world;
-		DrawQueue.currentCamera = camera != null ? camera.view : null;
+		DrawQueue.currentCamera = view != null ? view.view : null;
 	}
 
 	function firstLight():Null<Light> {
@@ -450,7 +511,7 @@ class Scene {
 	}
 
 	// Top first, the reverse of the order things are drawn in, and a higher priority before a lower one.
-	public function propagateEvent(event:InputEvent):Void {
+	public function propagateEvent(event:InputEvent, screen:Screen = Screen.Top):Void {
 		if (areListsDirty) {
 			rebuildLists();
 		}
@@ -464,12 +525,12 @@ class Scene {
 		var bucketIndex = canvasBuckets.length - 1;
 		while (bucketIndex >= 0 && !event.handled) {
 			var bucket = canvasBuckets[bucketIndex];
-			if (bucket.canvas.isOn) {
+			if (bucket.canvas.isOn && bucket.canvas.screen == screen) {
 				dispatch(bucket.eventList, event);
 			}
 			bucketIndex--;
 		}
-		if (!event.handled) {
+		if (!event.handled && (screen == Screen.Top || bottomCamera != null)) {
 			dispatch(eventList, event);
 		}
 	}
@@ -506,6 +567,7 @@ class Scene {
 		}
 		camera = null;
 		camera3D = null;
+		bottomCamera = null;
 		colliderGrid.dispose();
 		for (stepper in steppers) {
 			stepper.dispose();

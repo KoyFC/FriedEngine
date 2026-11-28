@@ -126,6 +126,19 @@ class RectTransform extends Transform {
 		return anchorMaxY != anchorMinY;
 	}
 
+	// Whether the canvas this is under is set to the bottom screen.
+	function isOnBottomScreen():Bool {
+		var node:Null<Transform> = transform;
+		while (node != null) {
+			var canvas = node.gameObject.getComponent(Canvas);
+			if (canvas != null) {
+				return canvas.screen == Screen.Bottom;
+			}
+			node = node.parent;
+		}
+		return false;
+	}
+
 	override function ensureWorld():Void {
 		if (isLayingOut) {
 			if (!isCycleReported) {
@@ -154,8 +167,13 @@ class RectTransform extends Transform {
 				parentHeight = control.rh;
 			}
 		} else if (gameObject.scene != null) {
-			parentWidth = gameObject.scene.viewWidth;
-			parentHeight = gameObject.scene.viewHeight;
+			var scene = gameObject.scene;
+			parentWidth = scene.viewWidth;
+			parentHeight = scene.viewHeight;
+			if (scene.bottomWidth > 0 && isOnBottomScreen()) {
+				parentWidth = scene.bottomWidth;
+				parentHeight = scene.bottomHeight;
+			}
 		}
 
 		var ownWidth = sizeSource != null ? sizeSource.intrinsicWidth() : -1;
