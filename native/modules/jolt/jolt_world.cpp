@@ -95,7 +95,7 @@ namespace
         JPH::ObjectVsBroadPhaseLayerFilterMask m_layersVsObjects{m_layers};
         JPH::ObjectLayerPairFilterMask m_pairs;
         JPH::PhysicsSystem m_system;
-        JPH::TempAllocatorImpl m_temp{4 * 1024 * 1024};
+        JPH::TempAllocatorImplWithMallocFallback m_temp{4 * 1024 * 1024};
         JPH::JobSystemSingleThreaded m_jobs{JPH::cMaxPhysicsJobs};
         Listener m_listener;
         std::unordered_map<uint32_t, int> m_handles;
@@ -236,7 +236,7 @@ int fried_jph_world_create(double gravityX, double gravityY, double gravityZ)
 {
     ensureJolt();
     World *world = new World();
-    world->m_system.Init(10240, 0, 65536, 20480, world->m_layers, world->m_layersVsObjects, world->m_pairs);
+    world->m_system.Init(4096, 0, 16384, 4096, world->m_layers, world->m_layersVsObjects, world->m_pairs);
     world->m_system.SetGravity(vec(gravityX, gravityY, gravityZ));
     world->m_listener.m_handles = &world->m_handles;
     world->m_system.SetContactListener(&world->m_listener);

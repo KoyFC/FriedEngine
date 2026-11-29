@@ -29,7 +29,7 @@ class PhysicsDemo3D extends Component {
 		reported++;
 		var crateAt = crate.gameObject.getComponent(Transform3D);
 		var ballAt = ball.gameObject.getComponent(Transform3D);
-		var hit = Physics3D.raycast(gameObject.scene, 0, 10, 0, 0, -1, 0, 100);
+		var hit = Physics3D.raycast(gameObject.scene, 0, 10, 6, 0, -1, 0, 100);
 		Log.info('t=$reported crate y=${round(crateAt.worldY)} rotY=${Std.int(crateAt.rotationY)} touching=${crate.contacts.length} ball y=${round(ballAt.worldY)} touching=${ball.contacts.length} ray=${hit == null ? "none" : Std.string(round(hit.y))}');
 	}
 
