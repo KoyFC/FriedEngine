@@ -6,7 +6,7 @@ A module is a feature that does not work the same on every platform: 2D physics,
 |---|---|---|
 | `physics2d` | `kinematic` (default, everywhere), `box2d` (pc, vita, switch, 3ds, web, android) | See [2D physics with Box2D](physics-2d-box2d.md). |
 | `audio` | `native` (everywhere) | On the fx-CG50 it is degraded: sounds play silently and audio files are left out. |
-| `physics3d` | `kinematic` (default, everywhere), `jolt` (pc, switch, web, android) | See [3D physics](physics-3d.md). |
+| `physics3d` | `kinematic` (default, everywhere), `jolt` (pc, switch, 3ds, vita, web, android) | See [3D physics](physics-3d.md). |
 
 A backend names the Haxe `classes` that implement it, a `native` part when it has one, and optionally the `components` only it has, `unsupportedFields`, `degraded` text for a platform where it only works as a stub, `dropAssets` for files that are left out there, and `planned`.
 

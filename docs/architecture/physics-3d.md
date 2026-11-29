@@ -43,3 +43,9 @@ Layers and masks work as in 2D, but Jolt keeps 16 bits of each: layers above the
 ## Native layer
 
 `native/modules/jolt` is a plain C API over handles, in meters and radians, with a fixed buffer for events. A collider is a body of the world, and `jolt_stub.cpp` has the same functions and does nothing, for the platforms that do not use the module.
+
+## Jolt on the consoles
+
+Jolt looks for the system it is built for in `Jolt/Core/Core.h` and stops with `Unknown platform` on the Switch, the 3DS and the Vita, whose compilers define none of them. It has a hook for that: with `JPH_PLATFORM_BLUE` defined it includes a `Jolt/Core/PlatformBlue.h` that the platform supplies, and `cmake/jolt/Jolt/Core/PlatformBlue.h` is the engine's. The engine steps the physics on one thread, with `JobSystemSingleThreaded`, so the header gives Jolt locks, semaphores and a read-write lock that do nothing, a tick counter from `std::chrono`, and `JobSystemThreadPool.cpp` and `JobSystemWithBarrier.cpp` are left out of the build. The 3DS's and the Vita's compilers make `uint32_t` a `long` and `size_t` an `int`, where Jolt takes them for one type, so the header also adds `min` and `max` for two integers of the same size and signedness. The Vita's C library has no `posix_memalign`, which Jolt's aligned allocation calls, so `jolt_world.cpp` defines one with `memalign`, and the Vita's Jolt is not built as position independent code, whose relocations `vita-elf-create` cannot read.
+
+With that the sandbox builds with `physics3d: jolt` for the Switch, the 3DS and the Vita, and the DS and the fx-CG50 use the kinematic backend. None of the three has been run: the Switch's and the Vita's builds link and the 3DS's builds, and what a step costs with a world of a few hundred bodies on a 3DS's 268 MHz and on a Vita is still to be measured, like Box2D's.
