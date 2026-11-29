@@ -4,16 +4,16 @@
 		<link rel="stylesheet" href="theme.css" />
 		<style>
 			body { display: flex; justify-content: center; align-items: center; }
+			.menu { width: 260px; padding: 18px; gap: 8px; }
 		</style>
 	</head>
 	<body>
-		<div class="panel">
-			<h1 class="title">Sandbox menu</h1>
-			<p class="note">A document written in HTML and CSS</p>
+		<div class="panel menu">
+			<h1 class="title">Fried sandbox</h1>
 			<button id="play" onclick="playGame">Play</button>
 			<button id="sound" onclick="makeSound">Sound</button>
 			<button id="quit">Quit</button>
-			<p class="note">Sounds played: {{clicks}}</p>
+			<p class="muted">Sounds played: {{clicks}}</p>
 		</div>
 	</body>
 </html>

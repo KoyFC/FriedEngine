@@ -1,35 +1,46 @@
-/* A theme shared by the documents of the sandbox. */
+/* The look shared by the documents of the sandbox: translucent black over the game, white text, no borders. Sizes 14, 18 and 24. */
 
 @font-face { font-family: "Nunito"; src: url("engine:NunitoSans.ttf"); }
 
-body { font-family: "Nunito"; font-size: 16px; color: #dcdcf0; }
+body { font-family: "Nunito"; font-size: 14px; color: #ffffff; }
 
 .panel {
 	display: flex;
 	flex-direction: column;
-	align-items: center;
-	gap: 8px;
-	padding: 16px 24px;
-	background-color: #282838;
-	border: 2px solid #5ac8ff;
-	border-radius: 12px;
-	box-shadow: 4px 4px 0 #0a0a12;
+	gap: 6px;
+	padding: 12px 14px;
+	background-color: rgba(0, 0, 0, 0.8);
 }
 
-.title { font-size: 24px; color: #ffffff; }
-.note { color: #a0a0c0; font-size: 14px; }
+.title { font-size: 24px; }
+.heading { font-size: 18px; }
+.muted { color: #b4b4b4; }
 
-button { min-width: 160px; background: linear-gradient(to bottom, #44445e, #2c2c42); border-color: #5a5a88; border-radius: 6px; }
-button:hover { background: linear-gradient(to bottom, #565678, #3a3a54); }
-button:active { background: linear-gradient(to bottom, #2c2c42, #44445e); }
+.row { display: flex; flex-direction: row; align-items: center; gap: 10px; }
+.cols { display: flex; flex-direction: row; gap: 20px; }
+.cols > div { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.key { width: 52px; }
+
+button {
+	display: flex;
+	justify-content: flex-start;
+	align-items: center;
+	min-width: 140px;
+	padding: 6px 10px;
+	background-color: rgba(255, 255, 255, 0.12);
+	border-width: 0;
+	color: #ffffff;
+}
+button:hover { background-color: rgba(255, 255, 255, 0.24); }
+button:active { background-color: rgba(255, 255, 255, 0.4); }
+button:focus { background-color: #ffffff; color: #000000; }
+button:disabled { opacity: 0.4; }
 
 .bar {
 	display: flex;
 	flex-direction: row;
-	justify-content: space-between;
-	align-items: center;
+	gap: 20px;
 	margin: 8px;
 	padding: 6px 12px;
-	background-color: #14141e;
-	border: 1px solid #5a5a88;
+	background-color: rgba(0, 0, 0, 0.8);
 }
