@@ -10,6 +10,8 @@ class ComponentRegistry {
 	static var ordered:Array<ComponentType>;
 	static var leftOut:Map<String, Map<String, Bool>>;
 	static var warned:Map<String, Bool> = new Map();
+	static var gameTypes:Map<String, Bool> = new Map();
+	static var builtinNames:Map<String, Bool> = new Map();
 
 	// Whether the platform the game runs as does not use this component, because the module it belongs to has another backend there. A scene made for the platform has those components taken out already, so this is for the scenes read as they are, which the editor's player runs. What is shown for editing is never left out.
 	public static function isLeftOut(name:String):Bool {
@@ -37,13 +39,14 @@ class ComponentRegistry {
 		return types.get(name);
 	}
 
-	// Adds the classes of a game, which the engine cannot name.
+	// Adds the classes of a game, which the engine cannot name. A class may already be there as the parent of one added before it, since the order they come in is the order of the files on disk.
 	public static function register(added:Array<ComponentType>):Void {
 		ensureLoaded();
 		for (type in added) {
-			if (types.exists(type.name)) {
+			if (gameTypes.exists(type.name) || builtinNames.exists(type.name)) {
 				throw 'The component type "${type.name}" is registered twice.';
 			}
+			gameTypes.set(type.name, true);
 			add(type);
 		}
 	}
@@ -84,6 +87,9 @@ class ComponentRegistry {
 		ordered = [];
 		for (type in Builtins.all()) {
 			add(type);
+		}
+		for (name in types.keys()) {
+			builtinNames.set(name, true);
 		}
 	}
 }
