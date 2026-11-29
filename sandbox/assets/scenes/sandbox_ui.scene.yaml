@@ -7,25 +7,11 @@ objects:
       - {type: Canvas, layer: 1}
       - {type: SandboxInterface}
     children:
-      - id: hint-panel
-        name: Hint panel
-        transform: {type: Transform2D, x: 12, y: 12}
-        components:
-          - type: HintPanel
-            borderColor: {r: 90, g: 200, b: 140, a: 255}
-            fillColor: {r: 40, g: 40, b: 55, a: 255}
-            height: 96
-            width: 490
       - id: hints
         name: Hints
-        transform: {type: RectTransform, offsetX: 16, offsetY: 16}
+        transform: {type: RectTransform}
         components:
-          - type: Label
-            color: {r: 220, g: 220, b: 230, a: 255}
-            font: {root: engine, path: NunitoSans.ttf, size: 16}
-            maxWidth: 528
-            priority: 1
-            text: "Run 1   Space/Enter/A/click: sound   M/F6/B: music   WASD/arrows/stick/d-pad: move   Q/E/L/R: zoom   Shift+arrows: move window   F2/North: next scene   F3/Select: overlay   F4: interface   F5: collider bounds   F7: gameplay actions   Esc/Start: quit"
+          - {type: HintsDocument, theme: {root: game, path: ui/theme.css}}
       - id: region-icon
         name: Region icon
         transform:
