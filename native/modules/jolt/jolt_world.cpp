@@ -30,6 +30,17 @@
 #include <unordered_map>
 #include <vector>
 
+#ifdef __vita__
+#include <malloc.h>
+
+// Jolt's aligned allocation calls it, and the Vita's C library only has memalign.
+extern "C" int posix_memalign(void **memory, size_t alignment, size_t size)
+{
+    *memory = memalign(alignment, size);
+    return *memory ? 0 : 12;
+}
+#endif
+
 namespace
 {
     constexpr double c_defaultConvexRadius = 0.05;

@@ -38,6 +38,7 @@ input:
       name: Gameplay
 modules:
   physics2d: box2d
+  physics3d: jolt
 name: Fried Sandbox
 organization: Fried Engine
 physicsRate: 50

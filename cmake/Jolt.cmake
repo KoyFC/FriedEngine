@@ -48,14 +48,28 @@ function(fried_link_module_jolt target_name)
         file(GLOB_RECURSE _jolt_files "${_source}/Jolt/*.cpp")
         # What runs on a GPU or draws, which nothing here uses.
         list(FILTER _jolt_files EXCLUDE REGEX "/Jolt/(Compute|Shaders)/")
+        set(_fried_jolt_console OFF)
+        if(NINTENDO_SWITCH OR NINTENDO_3DS OR VITA)
+            set(_fried_jolt_console ON)
+            # Jolt knows none of these systems: PlatformBlue.h gives it what it needs, and the one thread the engine steps on needs no pool.
+            list(FILTER _jolt_files EXCLUDE REGEX "/Jolt/Core/JobSystem(ThreadPool|WithBarrier)\\.cpp$")
+        endif()
         add_library(fried_jolt STATIC ${_jolt_files})
         target_include_directories(fried_jolt PUBLIC "${_source}")
         target_compile_features(fried_jolt PUBLIC cxx_std_17)
+        if(_fried_jolt_console)
+            target_compile_definitions(fried_jolt PUBLIC JPH_PLATFORM_BLUE)
+            target_include_directories(fried_jolt BEFORE PUBLIC "${_fried_jolt_engine_dir}/cmake/jolt")
+        endif()
         # These change the layout of what Jolt's headers declare, so the code that includes them is built with them too.
         target_compile_definitions(fried_jolt PUBLIC JPH_CROSS_PLATFORM_DETERMINISTIC JPH_OBJECT_LAYER_BITS=32)
         # Its 130 files are built in a few, since a generator that does not limit its jobs, such as the editor's, would start them all at once.
         set_target_properties(fried_jolt PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON POSITION_INDEPENDENT_CODE ON
             UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 24)
+        if(VITA)
+            # vita-elf-create cannot read the position independent code's relocations.
+            set_target_properties(fried_jolt PROPERTIES POSITION_INDEPENDENT_CODE OFF)
+        endif()
         if(NOT MSVC)
             # Jolt's results are the same on every machine only without fused multiply-adds.
             target_compile_options(fried_jolt PRIVATE -ffp-contract=off -w)

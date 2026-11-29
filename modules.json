@@ -73,6 +73,8 @@
         "platforms": [
           "pc",
           "switch",
+          "3ds",
+          "vita",
           "web",
           "android"
         ],
