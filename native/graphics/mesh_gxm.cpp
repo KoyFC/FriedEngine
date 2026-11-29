@@ -4,6 +4,7 @@
 
 #include "graphics/display.h"
 #include "graphics/mesh_geometry.h"
+#include "graphics/texture.h"
 
 #include <SDL.h>
 
@@ -32,13 +33,14 @@
 extern "C"
 {
     int FRIED_VITA_GXM_GetContext(SDL_Renderer *renderer, SceGxmContext **context, SceGxmShaderPatcher **shaderPatcher);
+    int FRIED_VITA_GXM_GetTexture(SDL_Texture *texture, SceGxmTexture **gxmTexture, float *uScale);
     void FRIED_VITA_GXM_BeginScene(SDL_Renderer *renderer);
     void FRIED_VITA_GXM_EndScene(SDL_Renderer *renderer);
 }
 
 namespace
 {
-    using Vertex = fried_mesh::Vertex;
+    using Vertex = fried_mesh::TexturedVertex;
 
     // GL culls back faces with a clockwise front. GXM, whose viewport has a negative y scale, culls the other winding, as the hardware showed.
     constexpr SceGxmCullMode s_cullMode = SCE_GXM_CULL_CCW;
@@ -51,9 +53,19 @@ namespace
         void *m_base = nullptr;
     };
 
+    // A run of corners whose surfaces share a texture, -1 for none.
+    struct Range
+    {
+        uint32_t m_first;
+        uint32_t m_count;
+        int m_textureId;
+        bool m_repeats;
+    };
+
     struct Mesh
     {
         std::vector<Vertex> m_vertices;
+        std::vector<Range> m_ranges;
         GpuBlock m_gpu;
         bool m_isUsed;
     };
@@ -64,6 +76,7 @@ namespace
         const SceGxmProgramParameter *m_normal;
         const SceGxmProgramParameter *m_light;
         const SceGxmProgramParameter *m_ambient;
+        const SceGxmProgramParameter *m_uvScale;
     };
 
     std::vector<Mesh> s_meshes;
@@ -81,6 +94,8 @@ namespace
     SceGxmFragmentProgram *s_fragmentProgram = nullptr;
     Uniforms s_uniforms;
     GpuBlock s_indices;
+    GpuBlock s_whiteTexels;
+    SceGxmTexture s_whiteTexture;
     bool s_isViewSet = false;
     bool s_isInMeshMode = false;
     fried_real s_lastView[FRIED_MESH_PLACEMENT_SIZE - FRIED_MESH_CAMERA_X + 3];
@@ -91,13 +106,17 @@ namespace
         "    float3 a_position,\n"
         "    float4 a_color,\n"
         "    float3 a_normal,\n"
+        "    float2 a_uv,\n"
         "    uniform float4 u_clip[4],\n"
         "    uniform float4 u_normal[3],\n"
         "    uniform float4 u_light,\n"
         "    uniform float u_ambient,\n"
+        "    uniform float2 u_uvScale,\n"
         "    out float4 v_position : POSITION,\n"
-        "    out float4 v_color : COLOR)\n"
+        "    out float4 v_color : COLOR,\n"
+        "    out float2 v_uv : TEXCOORD0)\n"
         "{\n"
+        "    v_uv = a_uv * u_uvScale;\n"
         "    float4 point = float4(a_position, 1.0);\n"
         "    v_position = float4(dot(u_clip[0], point), dot(u_clip[1], point), dot(u_clip[2], point), dot(u_clip[3], point));\n"
         "    float3 normal = float3(dot(u_normal[0].xyz, a_normal), dot(u_normal[1].xyz, a_normal), dot(u_normal[2].xyz, a_normal));\n"
@@ -109,9 +128,14 @@ namespace
         "}\n";
 
     const char *s_fragmentSource =
-        "float4 main(float4 v_color : COLOR)\n"
+        "float4 main(float4 v_color : COLOR, float2 v_uv : TEXCOORD0, uniform sampler2D u_texture)\n"
         "{\n"
-        "    return v_color;\n"
+        "    float4 texel = tex2D(u_texture, v_uv);\n"
+        "    if (texel.a < 0.5)\n"
+        "    {\n"
+        "        discard;\n"
+        "    }\n"
+        "    return v_color * texel;\n"
         "}\n";
 
     SceShaccCgSourceFile s_sourceFile;
@@ -282,17 +306,19 @@ namespace
         const SceGxmProgramParameter *position = sceGxmProgramFindParameterByName(vertexProgram, "a_position");
         const SceGxmProgramParameter *color = sceGxmProgramFindParameterByName(vertexProgram, "a_color");
         const SceGxmProgramParameter *normal = sceGxmProgramFindParameterByName(vertexProgram, "a_normal");
+        const SceGxmProgramParameter *uv = sceGxmProgramFindParameterByName(vertexProgram, "a_uv");
         s_uniforms.m_clip = sceGxmProgramFindParameterByName(vertexProgram, "u_clip");
         s_uniforms.m_normal = sceGxmProgramFindParameterByName(vertexProgram, "u_normal");
         s_uniforms.m_light = sceGxmProgramFindParameterByName(vertexProgram, "u_light");
         s_uniforms.m_ambient = sceGxmProgramFindParameterByName(vertexProgram, "u_ambient");
-        if (!position || !color || !normal)
+        s_uniforms.m_uvScale = sceGxmProgramFindParameterByName(vertexProgram, "u_uvScale");
+        if (!position || !color || !normal || !uv)
         {
             releasePrograms();
             return false;
         }
 
-        SceGxmVertexAttribute attributes[3];
+        SceGxmVertexAttribute attributes[4];
         attributes[0].streamIndex = 0;
         attributes[0].offset = offsetof(Vertex, m_position);
         attributes[0].format = SCE_GXM_ATTRIBUTE_FORMAT_F32;
@@ -308,6 +334,11 @@ namespace
         attributes[2].format = SCE_GXM_ATTRIBUTE_FORMAT_F32;
         attributes[2].componentCount = 3;
         attributes[2].regIndex = (uint16_t)sceGxmProgramParameterGetResourceIndex(normal);
+        attributes[3].streamIndex = 0;
+        attributes[3].offset = offsetof(Vertex, m_uv);
+        attributes[3].format = SCE_GXM_ATTRIBUTE_FORMAT_F32;
+        attributes[3].componentCount = 2;
+        attributes[3].regIndex = (uint16_t)sceGxmProgramParameterGetResourceIndex(uv);
 
         SceGxmVertexStream stream;
         stream.stride = sizeof(Vertex);
@@ -323,7 +354,7 @@ namespace
         blend.alphaSrc = SCE_GXM_BLEND_FACTOR_ONE;
         blend.alphaDst = SCE_GXM_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
 
-        if (sceGxmShaderPatcherCreateVertexProgram(s_patcher, s_vertexId, attributes, 3, &stream, 1, &s_vertexProgram) != 0
+        if (sceGxmShaderPatcherCreateVertexProgram(s_patcher, s_vertexId, attributes, 4, &stream, 1, &s_vertexProgram) != 0
             || sceGxmShaderPatcherCreateFragmentProgram(s_patcher, s_fragmentId, SCE_GXM_OUTPUT_REGISTER_FORMAT_UCHAR4, SCE_GXM_MULTISAMPLE_NONE, &blend, vertexProgram, &s_fragmentProgram) != 0)
         {
             releasePrograms();
@@ -344,6 +375,22 @@ namespace
             indices[index] = (uint16_t)index;
         }
         return true;
+    }
+
+    bool buildWhiteTexture()
+    {
+        constexpr uint32_t s_side = 8;
+        if (!allocate(s_whiteTexels, s_side * s_side * 4))
+        {
+            return false;
+        }
+        std::memset(s_whiteTexels.m_base, 0xff, s_side * s_side * 4);
+        return sceGxmTextureInitLinear(&s_whiteTexture, s_whiteTexels.m_base, SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR, s_side, s_side, 0) == 0;
+    }
+
+    bool isPowerOfTwo(int value)
+    {
+        return value > 0 && (value & (value - 1)) == 0;
     }
 
     bool uploadIfNeeded(Mesh &mesh)
@@ -375,7 +422,7 @@ namespace
         sceGxmSetFrontStencilFunc(s_context, SCE_GXM_STENCIL_FUNC_ALWAYS, SCE_GXM_STENCIL_OP_KEEP, SCE_GXM_STENCIL_OP_KEEP, SCE_GXM_STENCIL_OP_KEEP, 0xFF, 0xFF);
     }
 
-    void setUniforms(const fried_mesh::Transform &transform)
+    void setUniforms(const fried_mesh::Transform &transform, float uScale)
     {
         void *buffer = nullptr;
         if (sceGxmReserveVertexDefaultUniformBuffer(s_context, &buffer) != 0 || !buffer)
@@ -418,6 +465,50 @@ namespace
         {
             sceGxmSetUniformDataF(buffer, s_uniforms.m_ambient, 0, 1, &ambient);
         }
+        if (s_uniforms.m_uvScale)
+        {
+            float uvScale[2] = {uScale, 1.0f};
+            sceGxmSetUniformDataF(buffer, s_uniforms.m_uvScale, 0, 2, uvScale);
+        }
+    }
+
+    // The coordinates are scaled by how much of its storage the image fills, which SDL pads to a multiple of 8 across.
+    void drawRange(const Range &range, const Mesh &mesh, const fried_mesh::Transform &transform)
+    {
+        SceGxmTexture *texture = &s_whiteTexture;
+        bool wraps = false;
+        SDL_Texture *sdlTexture = range.m_textureId >= 0 ? fried_texture_get_sdl(range.m_textureId) : nullptr;
+        SceGxmTexture *imageTexture = nullptr;
+        float uScale = 1.0f;
+        if (sdlTexture && FRIED_VITA_GXM_GetTexture(sdlTexture, &imageTexture, &uScale) == 0)
+        {
+            int width = 0, height = 0;
+            SDL_QueryTexture(sdlTexture, nullptr, nullptr, &width, &height);
+            texture = imageTexture;
+            wraps = range.m_repeats && uScale == 1.0f && isPowerOfTwo(width) && isPowerOfTwo(height);
+        }
+        else
+        {
+            uScale = 1.0f;
+        }
+        if (wraps)
+        {
+            sceGxmTextureSetUAddrMode(texture, SCE_GXM_TEXTURE_ADDR_REPEAT);
+            sceGxmTextureSetVAddrMode(texture, SCE_GXM_TEXTURE_ADDR_REPEAT);
+        }
+        sceGxmSetFragmentTexture(s_context, 0, texture);
+        for (uint32_t first = range.m_first; first < range.m_first + range.m_count; first += s_indexCount)
+        {
+            uint32_t count = std::min(s_indexCount, range.m_first + range.m_count - first);
+            setUniforms(transform, uScale);
+            sceGxmSetVertexStream(s_context, 0, static_cast<uint8_t *>(mesh.m_gpu.m_base) + (size_t)first * sizeof(Vertex));
+            sceGxmDraw(s_context, SCE_GXM_PRIMITIVE_TRIANGLES, SCE_GXM_INDEX_FORMAT_U16, s_indices.m_base, count);
+        }
+        if (wraps)
+        {
+            sceGxmTextureSetUAddrMode(texture, SCE_GXM_TEXTURE_ADDR_CLAMP);
+            sceGxmTextureSetVAddrMode(texture, SCE_GXM_TEXTURE_ADDR_CLAMP);
+        }
     }
 
     void releaseGpuMemory()
@@ -452,8 +543,10 @@ bool fried_mesh_sdl_attach(int rendererId, void *sdlRenderer)
     {
         return false;
     }
-    if (!buildIndices())
+    if (!buildIndices() || !buildWhiteTexture())
     {
+        release(s_indices);
+        release(s_whiteTexels);
         releasePrograms();
         return false;
     }
@@ -503,8 +596,8 @@ void fried_mesh_sdl_leave()
     FRIED_VITA_GXM_EndScene(s_renderer);
 }
 
-int fried_mesh_create(const fried_real *vertices, const fried_real *, int vertexCount, const int *indices, const int *argbColors, int triangleCount,
-                      const int *, const int *, int)
+int fried_mesh_create(const fried_real *vertices, const fried_real *uvs, int vertexCount, const int *indices, const int *argbColors, int triangleCount,
+                      const int *surfaceFirstTriangles, const int *surfaceTextureIds, int surfaceCount)
 {
     if (s_rendererId < 0 || !vertices || !indices || !argbColors || triangleCount <= 0)
     {
@@ -525,10 +618,47 @@ int fried_mesh_create(const fried_real *vertices, const fried_real *, int vertex
 
     Mesh &mesh = s_meshes[id];
     mesh.m_gpu = GpuBlock();
-    mesh.m_isUsed = fried_mesh::expand(vertices, vertexCount, indices, argbColors, triangleCount, mesh.m_vertices);
+    mesh.m_ranges.clear();
+    mesh.m_isUsed = fried_mesh::expandInto<Vertex>(vertices, uvs, vertexCount, indices, argbColors, triangleCount, mesh.m_vertices);
+    bool hasSurfaces = surfaceFirstTriangles && surfaceTextureIds && surfaceCount > 0;
+    for (int surface = 0; mesh.m_isUsed && hasSurfaces && surface < surfaceCount; ++surface)
+    {
+        int first = surfaceFirstTriangles[surface];
+        int next = surfaceFirstTriangles[surface + 1];
+        if (first < 0 || next < first || next > triangleCount)
+        {
+            mesh.m_isUsed = false;
+            break;
+        }
+        if (next == first)
+        {
+            continue;
+        }
+        int textureId = uvs ? surfaceTextureIds[surface] : -1;
+        bool isRepeating = false;
+        for (int corner = first * 3; textureId >= 0 && corner < next * 3 && !isRepeating; ++corner)
+        {
+            const Vertex &vertex = mesh.m_vertices[(size_t)corner];
+            isRepeating = vertex.m_uv[0] < 0.0f || vertex.m_uv[0] > 1.0f || vertex.m_uv[1] < 0.0f || vertex.m_uv[1] > 1.0f;
+        }
+        if (!mesh.m_ranges.empty() && mesh.m_ranges.back().m_textureId == textureId)
+        {
+            mesh.m_ranges.back().m_count += (uint32_t)(next - first) * 3;
+            mesh.m_ranges.back().m_repeats = mesh.m_ranges.back().m_repeats || isRepeating;
+        }
+        else
+        {
+            mesh.m_ranges.push_back({(uint32_t)first * 3, (uint32_t)(next - first) * 3, textureId, isRepeating});
+        }
+    }
+    if (mesh.m_isUsed && !hasSurfaces)
+    {
+        mesh.m_ranges.push_back({0, (uint32_t)triangleCount * 3, -1, false});
+    }
     if (!mesh.m_isUsed)
     {
         mesh.m_vertices.clear();
+        mesh.m_ranges.clear();
         s_freeMeshes.push_back(id);
         return -1;
     }
@@ -552,6 +682,7 @@ void fried_mesh_destroy(int meshId)
     mesh.m_gpu = GpuBlock();
     mesh.m_isUsed = false;
     std::vector<Vertex>().swap(mesh.m_vertices);
+    mesh.m_ranges.clear();
     s_freeMeshes.push_back(meshId);
 }
 
@@ -617,12 +748,8 @@ void fried_renderer_draw_mesh(int rendererId, int meshId, const fried_real *plac
         s_isViewSet = true;
     }
 
-    uint32_t total = (uint32_t)mesh.m_vertices.size();
-    for (uint32_t first = 0; first < total; first += s_indexCount)
+    for (const Range &range : mesh.m_ranges)
     {
-        uint32_t count = std::min(s_indexCount, total - first);
-        setUniforms(transform);
-        sceGxmSetVertexStream(s_context, 0, static_cast<uint8_t *>(mesh.m_gpu.m_base) + (size_t)first * sizeof(Vertex));
-        sceGxmDraw(s_context, SCE_GXM_PRIMITIVE_TRIANGLES, SCE_GXM_INDEX_FORMAT_U16, s_indices.m_base, count);
+        drawRange(range, mesh, transform);
     }
 }

@@ -1,6 +1,6 @@
 --- a/src/render/vitagxm/SDL_render_vita_gxm.c
 +++ b/src/render/vitagxm/SDL_render_vita_gxm.c
-@@ -1272,6 +1272,38 @@
+@@ -1272,6 +1272,53 @@
      }
  }
  
@@ -16,6 +16,21 @@
 +    }
 +    *context = data->gxm_context;
 +    *shaderPatcher = data->shaderPatcher;
++    return 0;
++}
++
++int FRIED_VITA_GXM_GetTexture(SDL_Texture *texture, SceGxmTexture **gxmTexture, float *uScale)
++{
++    VITA_GXM_TextureData *vita_texture;
++    if (!texture || !texture->renderer || texture->renderer->RenderPresent != VITA_GXM_RenderPresent) {
++        return -1;
++    }
++    vita_texture = (VITA_GXM_TextureData *)texture->driverdata;
++    if (!vita_texture || !vita_texture->tex) {
++        return -1;
++    }
++    *gxmTexture = &vita_texture->tex->gxm_tex;
++    *uScale = vita_texture->wscale;
 +    return 0;
 +}
 +
