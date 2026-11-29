@@ -1,0 +1,66 @@
+version: 3
+name: Sandbox Physics 3D
+camera: camera
+objects:
+  - id: physics3d-root
+    name: Physics 3D
+    children:
+      - id: camera
+        name: Camera
+        transform: {type: Transform3D, y: 3, z: -4}
+        components:
+          - {type: Camera3D}
+      - id: light
+        name: Light
+        transform: {type: Transform3D, rotationX: 33, rotationY: -21.8}
+        components:
+          - {type: Light, ambient: 0.3}
+      - id: floor
+        name: Floor
+        transform: {type: Transform3D, y: -0.5, z: 6}
+        components:
+          - type: MeshRenderer
+            mesh:
+              type: BoxMesh
+              material:
+                type: StandardMaterial3D
+                albedoColor: {r: 90, g: 90, b: 110, a: 255}
+              sizeX: 10
+              sizeY: 1
+              sizeZ: 10
+          - {type: Collider3D, sizeX: 10, sizeY: 1, sizeZ: 10}
+      - id: crate
+        name: Crate
+        transform: {type: Transform3D, x: -1.5, y: 4, z: 6, rotationY: 20}
+        components:
+          - {type: Body3D, bodyType: Dynamic}
+          - type: MeshRenderer
+            mesh:
+              type: BoxMesh
+              material:
+                type: StandardMaterial3D
+                albedoColor: {r: 240, g: 200, b: 80, a: 255}
+          - {type: Collider3D, restitution: 0.3}
+      - id: ball
+        name: Ball
+        transform: {type: Transform3D, x: 1.5, y: 6, z: 6}
+        components:
+          - {type: Body3D, bodyType: Dynamic}
+          - type: MeshRenderer
+            mesh:
+              type: SphereMesh
+              material:
+                type: StandardMaterial3D
+                albedoColor: {r: 80, g: 160, b: 240, a: 255}
+              radialSegments: 16
+              rings: 8
+          - {type: Collider3D, restitution: 0.6, shape: Sphere}
+      - id: zone
+        name: Zone
+        transform: {type: Transform3D, x: -1.5, y: 0.5, z: 6}
+        components:
+          - {type: Collider3D, isTrigger: true, sizeX: 3, sizeY: 1, sizeZ: 3}
+      - id: demo
+        name: Demo
+        components:
+          - {type: PhysicsDemo3D, ball: ball, crate: crate}

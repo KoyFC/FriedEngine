@@ -9,6 +9,8 @@ import fried.physics2d.BodyType;
 
 // The Jolt world of a scene, which holds the bodies and colliders of the scene the way the kinematic world holds them in lists. Each fixed step it gives the world what the game changed, steps it, collects the contacts and writes the bodies back to their objects. Positions are in meters on both sides, and angles are degrees outside and radians inside.
 //
+// The parents of a body are taken as not turned or scaled, which is all the kinematic backend does too.
+//
 // A collider is a body in Jolt. One with a Body3D is the shape of that body, and one without is a static body made where the collider is when it starts, which does not follow the object if it moves.
 @:allow(fried.physics3d)
 class JoltWorld implements PhysicsBackend3D {
@@ -50,7 +52,7 @@ class JoltWorld implements PhysicsBackend3D {
 		fillShape(collider, target);
 		fillMaterial(collider);
 		writeTurn(target.rotationX, target.rotationY, target.rotationZ);
-		body.handle = JoltNative.bodyCreate(world, cast body.bodyType, target.x, target.y, target.z, cpp.Pointer.ofArray(turn).raw,
+		body.handle = JoltNative.bodyCreate(world, cast body.bodyType, target.worldX, target.worldY, target.worldZ, cpp.Pointer.ofArray(turn).raw,
 			cpp.Pointer.ofArray(shapeValues).raw, cpp.Pointer.ofArray(material).raw);
 		if (body.handle < 0) {
 			return;
@@ -219,7 +221,7 @@ class JoltWorld implements PhysicsBackend3D {
 		if (target.x != body.lastX || target.y != body.lastY || target.z != body.lastZ || target.rotationX != body.lastRotationX
 			|| target.rotationY != body.lastRotationY || target.rotationZ != body.lastRotationZ) {
 			writeTurn(target.rotationX, target.rotationY, target.rotationZ);
-			JoltNative.bodySetTransform(body.handle, target.x, target.y, target.z, cpp.Pointer.ofArray(turn).raw);
+			JoltNative.bodySetTransform(body.handle, target.worldX, target.worldY, target.worldZ, cpp.Pointer.ofArray(turn).raw);
 		}
 		if (body.bodyType != BodyType.Static) {
 			JoltNative.bodySetVelocity(body.handle, body.velocityX, body.velocityY, body.velocityZ, body.angularVelocityX * DEGREES_TO_RADIANS,
@@ -238,9 +240,12 @@ class JoltWorld implements PhysicsBackend3D {
 		}
 		Rotation.toAngles(matrix, angles);
 		var target = body.target;
-		target.x = body.lastX = transform[0];
-		target.y = body.lastY = transform[1];
-		target.z = body.lastZ = transform[2];
+		var parentX = target.worldX - target.x;
+		var parentY = target.worldY - target.y;
+		var parentZ = target.worldZ - target.z;
+		target.x = body.lastX = transform[0] - parentX;
+		target.y = body.lastY = transform[1] - parentY;
+		target.z = body.lastZ = transform[2] - parentZ;
 		target.rotationX = body.lastRotationX = angles[0];
 		target.rotationY = body.lastRotationY = angles[1];
 		target.rotationZ = body.lastRotationZ = angles[2];
