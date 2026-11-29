@@ -71,6 +71,7 @@ nav:
       - architecture/meshes.md
       - architecture/collisions.md
       - architecture/physics-2d-box2d.md
+      - architecture/physics-3d.md
       - architecture/modules.md
       - architecture/build-profiles.md
       - architecture/asset-roots.md

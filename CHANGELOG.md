@@ -10,8 +10,9 @@ All notable changes to Fried Engine are written here, newest version first.
 ## vX.Y.Z
 
 ### Added
+- 3D physics: `Body3D` and `Collider3D`, and the `physics3d` module with a `kinematic` backend that runs on every platform and Jolt Physics 5.7 as the `jolt` backend for the PC, Switch, web and Android. `Collider3D` has a `shape` (`Box`, `Sphere`, `Capsule` or `Cylinder`), and `Physics3D` has `raycast` and the overlap queries. See [3D physics](https://koyfc.github.io/FriedEngine/architecture/physics-3d/).
 - Box2D 3.1 as the `box2d` backend of the `physics2d` module. It runs the same components as the default physics, so a scene does not change with the backend: `Collider2D` has a `shape` (`Box`, `Circle`, `Capsule` or `Polygon`), `Body2D` has a `bodyType` (`Static`, `Kinematic` or `Dynamic`), and the settings only Box2D uses are greyed in the editor on the platforms that do not use it. The DS and the fx-CG50 keep the default physics, where a dynamic body falls and slides without rotation, bounce or friction. See [2D physics with Box2D](https://koyfc.github.io/FriedEngine/architecture/physics-2d-box2d/).
-- Modules (`modules.json`): `physics2d`, `audio` and a planned `physics3d` with Jolt, each backend naming the platforms it runs on. Components of a backend a platform does not use are left out of its scenes and of the Haxe build.
+- Modules (`modules.json`): `physics2d`, `audio` and `physics3d`, each backend naming the platforms it runs on. Components of a backend a platform does not use are left out of its scenes and of the Haxe build.
 - Build profiles: `platforms` in `project.fried` is a map with one profile per platform, holding its optimization, packaging keys and `modules`. See [Build profiles](https://koyfc.github.io/FriedEngine/architecture/build-profiles/).
 
 - `Canvas` and `Camera` have a `screen` (`Top` or `Bottom`) for the DS and the 3DS: a canvas on the bottom screen is drawn, laid out and given input there, and a camera set to it draws the world on it. The game opens the bottom screen when a scene needs it, see [Game objects](https://koyfc.github.io/FriedEngine/architecture/game-objects/).

@@ -24,7 +24,7 @@ A project chooses the backend per platform in its build profile, and a platform 
 
 ## Jolt
 
-`physics3d` registers `jolt` as planned, for the PC, Switch, web and Android. Nothing of it exists: there is no 3D physics in the engine yet, and the Vita and the 3DS are left out until a world of the size a game needs is measured there.
+`physics3d` has the same shape as `physics2d`: `kinematic`, the default, runs `Body3D` and `Collider3D` on every platform with axis aligned boxes, and `jolt` runs them as rigid bodies on the PC, Switch, web and Android, see [3D physics](../architecture/physics-3d.md). Jolt compiles from source with `cmake/Jolt.cmake`. The Vita and the 3DS are left out of `jolt` until a world of the size a game needs is measured there, and neither the web nor the Android build was tried.
 
 ## Before building it
 

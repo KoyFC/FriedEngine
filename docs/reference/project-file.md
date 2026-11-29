@@ -31,6 +31,7 @@ A game declares itself in a `project.fried` at its own root, in YAML (see [YAML 
 | `platforms.<p>.modules` | map of module to backend | the root `modules` | The backends this platform uses. Choosing one that does not run on the platform is refused at configure time. A root `modules` choice the platform cannot run is replaced by the module's default there. |
 | `physics2d.pixelsPerMeter` | number above zero | 32 | Pixels in a Box2D meter. |
 | `physics2d.gravity` | `[x, y]` | `[0, 980]` | Box2D's gravity in pixels a second squared. |
+| `physics3d.gravity` | `[x, y, z]` | `[0, -9.81, 0]` | The gravity of 3D physics in meters a second squared. |
 
 A text too long for its package is refused at configure time rather than cut where nobody sees it. So is a build for a platform `platforms` does not list. There is one `display` for every platform: a `<platform>.display` is refused at configure time.
 

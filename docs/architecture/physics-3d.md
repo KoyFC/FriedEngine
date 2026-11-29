@@ -1,0 +1,45 @@
+# 3D physics
+
+3D physics has one set of components, `Body3D` and `Collider3D`, and a project chooses what runs them for each platform with the `physics3d` [module](modules.md): `kinematic`, the default, which every platform has, or `jolt`, [Jolt Physics](https://github.com/jrouwe/JoltPhysics) 5.7 built from source by `cmake/Jolt.cmake` (downloaded once and checked against a SHA-256) for the platforms that can afford it. A scene does not change with the choice. It is the same arrangement as [2D physics with Box2D](physics-2d-box2d.md).
+
+Units are meters, degrees for the angles the components show, and the engine's axes: y up, z forward.
+
+## Components
+
+`Collider3D` is a box of `sizeX`, `sizeY` and `sizeZ` centered at the object's position plus `centerX`, `centerY` and `centerZ`, with a `shape` inside it: `Box`, `Sphere`, `Capsule` or `Cylinder`. A sphere is as wide as the shortest side of the box, and a capsule and a cylinder stand upright, as tall as `sizeY` and as wide as the shorter of `sizeX` and `sizeZ`. Without a `Body3D` a collider is a static solid, made where it is when it starts: it does not follow its object, so a solid that moves needs a `Kinematic` body.
+
+`Body3D` has a `bodyType` and a velocity in meters a second:
+
+| `bodyType` | What it does |
+|---|---|
+| `Static` | Does not move, whatever its velocity. |
+| `Kinematic` (default) | Moves by its velocity and is stopped by the solids it meets, sliding along them. Gravity does not pull it and it does not turn. |
+| `Dynamic` | Gravity pulls it, and it is stopped by what it meets. |
+
+A body has one collider, the one on its object or on its first child. `gravityScale`, `applyForce` and `applyImpulse` work on both backends. A body whose collider is a trigger is never stopped and sees everything its mask names. Parents that are turned or scaled are not accounted for, as in 2D.
+
+## What changes with the backend
+
+| | `kinematic` | `jolt` |
+|---|---|---|
+| Shapes | Every shape is its box | Box, sphere, capsule and cylinder |
+| `Dynamic` | Gravity and sliding contact, no rotation, bounce or friction | Rigid bodies: rotation, restitution, friction, stacking |
+| `isBlockedX`, `isBlockedY`, `isBlockedZ` | Set by the last step | Not set |
+| `contacts` | What stopped the body, then the triggers it overlaps | What touches it, triggers included |
+| Rotation | The object is never turned | The object turns with the body |
+
+`density`, `friction`, `restitution`, `angularVelocityX`, `angularVelocityY`, `angularVelocityZ`, `fixedRotation`, `bullet` and `shape` are only used by Jolt. They are listed in `unsupportedFields` of the kinematic backend in `modules.json`, and the editor shows them greyed on the platforms that do not use them.
+
+A kinematic body is made a dynamic one in Jolt that gravity does not pull and that only moves, since a Jolt kinematic body would go through static colliders.
+
+## The step and layers
+
+`physics3d.gravity` in `project.fried` is in meters a second squared, `[0, -9.81, 0]` by default. In each fixed step the scene gives the world what the game changed, steps it once, collects the contacts and writes positions and rotation back to the `Transform3D`. Jolt runs on one thread and without fused multiply-adds, so a step is repeatable.
+
+Layers and masks work as in 2D, but Jolt keeps 16 bits of each: layers above the sixteenth are ignored by it. A static trigger is a kinematic sensor in Jolt, so it also sees bodies that are asleep.
+
+`Physics3D.raycast`, `overlapPoint`, `overlapBox`, `overlapBoxAll` and `overlapCollider` ask whichever world the scene has. A box is given by its center and size. A ray passes through triggers on Jolt, and the kinematic backend finds them.
+
+## Native layer
+
+`native/modules/jolt` is a plain C API over handles, in meters and radians, with a fixed buffer for events. A collider is a body of the world, and `jolt_stub.cpp` has the same functions and does nothing, for the platforms that do not use the module.
