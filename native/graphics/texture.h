@@ -13,6 +13,8 @@ extern "C"
     int fried_texture_get_height(int textureId);
     // How many times smaller than its source a texture is stored, where the GPU caps its size.
     int fried_texture_get_downscale(int textureId);
+    // The image's mean color as 0xAARRGGBB, which is white for a renderer that paints images and so never needs it.
+    unsigned int fried_texture_get_average_argb(int textureId);
 }
 
 int fried_texture_create_blank(int rendererId, int width, int height);
@@ -66,6 +68,7 @@ struct FriedSoftwareTexture
     int m_height;
     uint16_t *m_pixels;
     uint8_t *m_alpha;
+    uint32_t m_average = 0xffffffffu;
 };
 
 const FriedSoftwareTexture *fried_texture_get_software(int textureId);

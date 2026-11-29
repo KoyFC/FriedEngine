@@ -1,4 +1,5 @@
 #include "graphics/texture.h"
+#include "graphics/average_color.h"
 
 #include "handle_pool.h"
 #include "last_error.h"
@@ -20,6 +21,7 @@ namespace
         int downscale;
         // How many times of that an importer asked for, which is not the GPU's doing.
         int imported;
+        uint32_t average = 0xffffffffu;
     };
 
     HandlePool<CitroTexture> s_textures;
@@ -198,6 +200,17 @@ namespace
         }
 
         copyToTiles(rgbaSurface, {0, 0, rgbaSurface->w, rgbaSurface->h}, 0, 0, &texture->tex);
+        FriedAverageColor average;
+        for (int row = 0; row < rgbaSurface->h; ++row)
+        {
+            const Uint32 *pixels = reinterpret_cast<const Uint32 *>(static_cast<const Uint8 *>(rgbaSurface->pixels) + (size_t)row * rgbaSurface->pitch);
+            for (int column = 0; column < rgbaSurface->w; ++column)
+            {
+                Uint32 pixel = pixels[column];
+                average.add(pixel >> 24, (pixel >> 16) & 0xff, (pixel >> 8) & 0xff, pixel & 0xff);
+            }
+        }
+        texture->average = average.argb();
         C3D_TexFlush(&texture->tex);
 
         // The size stays the source's, so a downscaled texture still draws and measures as it.
@@ -320,4 +333,10 @@ int fried_texture_get_downscale(int textureId)
 {
     CitroTexture *texture = s_textures.get(textureId);
     return texture ? texture->downscale / texture->imported : 0;
+}
+
+unsigned int fried_texture_get_average_argb(int textureId)
+{
+    CitroTexture *texture = s_textures.get(textureId);
+    return texture ? texture->average : 0xffffffffu;
 }

@@ -10,11 +10,12 @@ class Texture {
 
 	var renderer:Renderer;
 	var path:String;
+	var cachedAverage:Null<Color>;
 
 	public var width(default, null):Int;
 	public var height(default, null):Int;
 
-	// White until a renderer reports it.
+	// The mean color of the image, with white from a renderer that paints images and so does not report it.
 	public var averageColor(get, never):Color;
 
 	public static function from(renderer:Renderer, path:String):Texture {
@@ -65,7 +66,11 @@ class Texture {
 	}
 
 	function get_averageColor():Color {
-		return Color.rgb(255, 255, 255);
+		if (cachedAverage == null) {
+			var argb = TextureNative.getAverageArgb(id);
+			cachedAverage = Color.rgb((argb >> 16) & 255, (argb >> 8) & 255, argb & 255);
+		}
+		return cachedAverage;
 	}
 
 	public function destroy():Void {
@@ -103,4 +108,7 @@ private extern class TextureNative {
 
 	@:native("fried_texture_get_downscale")
 	static function getDownscale(id:Int):Int;
+
+	@:native("fried_texture_get_average_argb")
+	static function getAverageArgb(id:Int):Int;
 }

@@ -1,4 +1,5 @@
 #include "graphics/texture.h"
+#include "graphics/average_color.h"
 
 #include "handle_pool.h"
 #include "last_error.h"
@@ -46,6 +47,7 @@ namespace
         std::vector<uint8_t> m_texels;
         int m_dirtyTop;
         int m_dirtyBottom;
+        uint32_t m_average = 0xffffffffu;
     };
 
     HandlePool<Texture> s_textures;
@@ -330,6 +332,12 @@ int fried_texture_load(int rendererId, const char *path)
     int side = sideFor(storedWidth);
     int sideHeight = sideFor(storedHeight);
 
+    FriedAverageColor average;
+    for (int index = 0; index < width * height; ++index)
+    {
+        average.add(rgba[index * 4], rgba[index * 4 + 1], rgba[index * 4 + 2], rgba[index * 4 + 3]);
+    }
+
     std::vector<uint16_t> texels((size_t)side * sideHeight);
     for (int y = 0; y < storedHeight; ++y)
     {
@@ -357,6 +365,7 @@ int fried_texture_load(int rendererId, const char *path)
         ++importedShift;
     }
     texture->m_imported = imported;
+    texture->m_average = average.argb();
     texture->m_public.m_downscale = downscale * imported;
     texture->m_public.m_downscaleShift = downscaleShift + importedShift;
     return s_textures.store(texture);
@@ -400,4 +409,14 @@ int fried_texture_get_downscale(int textureId)
     }
     const Texture *texture = s_textures.get(textureId);
     return texture ? texture->m_public.m_downscale / texture->m_imported : 0;
+}
+
+unsigned int fried_texture_get_average_argb(int textureId)
+{
+    if (isSoftware(textureId))
+    {
+        return fried_software_texture_get_average_argb(softwareId(textureId));
+    }
+    const Texture *texture = s_textures.get(textureId);
+    return texture ? texture->m_average : 0xffffffffu;
 }

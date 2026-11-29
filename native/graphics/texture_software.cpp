@@ -1,4 +1,5 @@
 #include "graphics/texture.h"
+#include "graphics/average_color.h"
 
 #include "handle_pool.h"
 #include "last_error.h"
@@ -87,15 +88,18 @@ namespace
             return nullptr;
         }
 
+        FriedAverageColor average;
         for (int index = 0; index < count; ++index)
         {
             const unsigned char *pixel = rgba + index * 4;
+            average.add(pixel[0], pixel[1], pixel[2], pixel[3]);
             texture->m_pixels[index] = fried_software_pack(pixel[0], pixel[1], pixel[2]);
             if (translucent)
             {
                 texture->m_alpha[index] = pixel[3];
             }
         }
+        texture->m_average = average.argb();
         return texture;
     }
 }
@@ -231,4 +235,10 @@ int fried_texture_get_height(int textureId)
 int fried_texture_get_downscale(int textureId)
 {
     return s_textures.get(textureId) ? 1 : 0;
+}
+
+unsigned int fried_texture_get_average_argb(int textureId)
+{
+    const FriedSoftwareTexture *texture = s_textures.get(textureId);
+    return texture ? texture->m_average : 0xffffffffu;
 }

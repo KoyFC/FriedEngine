@@ -31,6 +31,7 @@ extern "C"
     int fried_software_texture_get_width(int textureId);
     int fried_software_texture_get_height(int textureId);
     int fried_software_texture_get_downscale(int textureId);
+    unsigned int fried_software_texture_get_average_argb(int textureId);
 }
 
 void fried_software_renderer_draw_tinted(int rendererId, int textureId, const FriedQuad *quads, int count, int r, int g, int b, int a);

@@ -198,3 +198,8 @@ int fried_texture_get_downscale(int textureId)
 {
     return fried_texture_get_sdl(textureId) ? 1 : 0;
 }
+
+unsigned int fried_texture_get_average_argb(int)
+{
+    return 0xffffffffu;
+}

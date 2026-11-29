@@ -4,8 +4,6 @@ Software 3D in Haxe, drawn with `fillTriangles()`, or meshes drawn by the render
 
 ## Later
 
-- Textures on the Vita, 3DS and DS
-- The average color of an image, for the renderers that cannot paint it
 - Smooth shading, with normals in a mesh and in the files that have them
 - Point lights, vertex colors
 - A material for each surface of a model that an object can replace, and not only all of them
