@@ -4,6 +4,7 @@
 
 #include "graphics/mesh_geometry.h"
 #include "graphics/renderer.h"
+#include "graphics/texture.h"
 
 #include <3ds.h>
 #include <citro2d.h>
@@ -11,6 +12,7 @@
 #include "mesh_citro_shbin.h"
 
 #include <cstring>
+#include <utility>
 #include <vector>
 
 // Meshes drawn by the 3DS's GPU, between citro2d's own draws: the shader
@@ -22,15 +24,25 @@
 
 namespace
 {
-    using Vertex = fried_mesh::Vertex;
+    using Vertex = fried_mesh::TexturedVertex;
+
+    // A run of corners whose surfaces share a texture, -1 for none.
+    struct Range
+    {
+        int m_first;
+        int m_count;
+        int m_textureId;
+        bool m_repeats;
+    };
 
     struct Mesh
     {
         Vertex *m_vertices;
         int m_vertexCount;
+        std::vector<Range> m_ranges;
     };
 
-    constexpr int s_attributeCount = 3;
+    constexpr int s_attributeCount = 4;
     constexpr int s_cornersOfClearQuad = 6;
 
     std::vector<Mesh> s_meshes;
@@ -45,6 +57,8 @@ namespace
     int s_normalUniform = -1;
     int s_lightUniform = -1;
     int s_ambientUniform = -1;
+    int s_uvScaleUniform = -1;
+    bool s_isEnvTextured = false;
 
     bool s_isReady = false;
     bool s_isInMeshMode = false;
@@ -85,11 +99,13 @@ namespace
         s_normalUniform = shaderInstanceGetUniformLocation(s_program.vertexShader, "normalMatrix");
         s_lightUniform = shaderInstanceGetUniformLocation(s_program.vertexShader, "light");
         s_ambientUniform = shaderInstanceGetUniformLocation(s_program.vertexShader, "ambient");
+        s_uvScaleUniform = shaderInstanceGetUniformLocation(s_program.vertexShader, "uvScale");
 
         AttrInfo_Init(&s_attrInfo);
         AttrInfo_AddLoader(&s_attrInfo, 0, GPU_FLOAT, 3);
         AttrInfo_AddLoader(&s_attrInfo, 1, GPU_UNSIGNED_BYTE, 4);
         AttrInfo_AddLoader(&s_attrInfo, 2, GPU_FLOAT, 3);
+        AttrInfo_AddLoader(&s_attrInfo, 3, GPU_FLOAT, 2);
         s_isReady = true;
         return true;
     }
@@ -113,7 +129,7 @@ namespace
     void bindVertices(const Vertex *vertices)
     {
         BufInfo_Init(&s_bufInfo);
-        BufInfo_Add(&s_bufInfo, vertices, sizeof(Vertex), s_attributeCount, 0x210);
+        BufInfo_Add(&s_bufInfo, vertices, sizeof(Vertex), s_attributeCount, 0x3210);
         C3D_SetBufInfo(&s_bufInfo);
     }
 
@@ -132,6 +148,53 @@ namespace
         C3D_DrawArrays(GPU_TRIANGLES, 0, s_cornersOfClearQuad);
     }
 
+    void setEnv(bool isTextured)
+    {
+        if (isTextured == s_isEnvTextured)
+        {
+            return;
+        }
+        C3D_TexEnv *env = C3D_GetTexEnv(0);
+        if (isTextured)
+        {
+            C3D_TexEnvSrc(env, C3D_Both, GPU_TEXTURE0, GPU_PRIMARY_COLOR, (GPU_TEVSRC)0);
+            C3D_TexEnvFunc(env, C3D_Both, GPU_MODULATE);
+        }
+        else
+        {
+            C3D_TexEnvSrc(env, C3D_Both, GPU_PRIMARY_COLOR, (GPU_TEVSRC)0, (GPU_TEVSRC)0);
+            C3D_TexEnvFunc(env, C3D_Both, GPU_REPLACE);
+        }
+        s_isEnvTextured = isTextured;
+    }
+
+    void drawRange(const Range &range)
+    {
+        const C2D_Image *image = range.m_textureId >= 0 ? fried_texture_get_citro(range.m_textureId) : nullptr;
+        if (!image)
+        {
+            setEnv(false);
+            C3D_FVUnifSet(GPU_VERTEX_SHADER, s_uvScaleUniform, 0.0f, 0.0f, 0.0f, 0.0f);
+            C3D_DrawArrays(GPU_TRIANGLES, range.m_first, range.m_count);
+            return;
+        }
+        const Tex3DS_SubTexture *sub = image->subtex;
+        bool fillsTexture = sub->left == 0.0f && sub->right == 1.0f && sub->top == 1.0f && sub->bottom == 0.0f;
+        bool wraps = range.m_repeats && fillsTexture;
+        setEnv(true);
+        C3D_TexBind(0, image->tex);
+        C3D_FVUnifSet(GPU_VERTEX_SHADER, s_uvScaleUniform, sub->right - sub->left, sub->bottom - sub->top, sub->left, sub->top);
+        if (wraps)
+        {
+            C3D_TexSetWrap(image->tex, GPU_REPEAT, GPU_REPEAT);
+        }
+        C3D_DrawArrays(GPU_TRIANGLES, range.m_first, range.m_count);
+        if (wraps)
+        {
+            C3D_TexSetWrap(image->tex, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
+        }
+    }
+
     void enterMeshMode()
     {
         C2D_Flush();
@@ -147,6 +210,8 @@ namespace
         C3D_TexEnv *first = C3D_GetTexEnv(0);
         C3D_TexEnvSrc(first, C3D_Both, GPU_PRIMARY_COLOR, (GPU_TEVSRC)0, (GPU_TEVSRC)0);
         C3D_TexEnvFunc(first, C3D_Both, GPU_REPLACE);
+        s_isEnvTextured = false;
+        C3D_AlphaTest(true, GPU_GREATER, 127);
 
         C3D_DepthMap(true, -1.0f, 0.0f);
         clearDepth();
@@ -166,6 +231,7 @@ void fried_mesh_citro_leave()
     }
     s_isInMeshMode = false;
     clearDepth();
+    C3D_AlphaTest(false, GPU_ALWAYS, 0);
     C2D_Prepare();
 }
 
@@ -238,11 +304,14 @@ void fried_mesh_citro_draw(int meshId, const fried_real *placement, bool hasCame
 
     const Mesh &mesh = s_meshes[meshId];
     bindVertices(mesh.m_vertices);
-    C3D_DrawArrays(GPU_TRIANGLES, 0, mesh.m_vertexCount);
+    for (const Range &range : mesh.m_ranges)
+    {
+        drawRange(range);
+    }
 }
 
-int fried_mesh_create(const fried_real *vertices, const fried_real *, int vertexCount, const int *indices, const int *argbColors, int triangleCount,
-                      const int *, const int *, int)
+int fried_mesh_create(const fried_real *vertices, const fried_real *uvs, int vertexCount, const int *indices, const int *argbColors, int triangleCount,
+                      const int *surfaceFirstTriangles, const int *surfaceTextureIds, int surfaceCount)
 {
     if (!vertices || !indices || !argbColors || triangleCount <= 0)
     {
@@ -250,9 +319,45 @@ int fried_mesh_create(const fried_real *vertices, const fried_real *, int vertex
     }
 
     std::vector<Vertex> expanded;
-    if (!fried_mesh::expand(vertices, vertexCount, indices, argbColors, triangleCount, expanded))
+    if (!fried_mesh::expandInto<Vertex>(vertices, uvs, vertexCount, indices, argbColors, triangleCount, expanded))
     {
         return -1;
+    }
+
+    std::vector<Range> ranges;
+    bool hasSurfaces = surfaceFirstTriangles && surfaceTextureIds && surfaceCount > 0;
+    for (int surface = 0; hasSurfaces && surface < surfaceCount; ++surface)
+    {
+        int first = surfaceFirstTriangles[surface];
+        int next = surfaceFirstTriangles[surface + 1];
+        if (first < 0 || next < first || next > triangleCount)
+        {
+            return -1;
+        }
+        if (next == first)
+        {
+            continue;
+        }
+        int textureId = uvs ? surfaceTextureIds[surface] : -1;
+        bool isRepeating = false;
+        for (int corner = first * 3; textureId >= 0 && corner < next * 3 && !isRepeating; ++corner)
+        {
+            const Vertex &vertex = expanded[(size_t)corner];
+            isRepeating = vertex.m_uv[0] < 0.0f || vertex.m_uv[0] > 1.0f || vertex.m_uv[1] < 0.0f || vertex.m_uv[1] > 1.0f;
+        }
+        if (!ranges.empty() && ranges.back().m_textureId == textureId)
+        {
+            ranges.back().m_count += (next - first) * 3;
+            ranges.back().m_repeats = ranges.back().m_repeats || isRepeating;
+        }
+        else
+        {
+            ranges.push_back({first * 3, (next - first) * 3, textureId, isRepeating});
+        }
+    }
+    if (!hasSurfaces)
+    {
+        ranges.push_back({0, triangleCount * 3, -1, false});
     }
     size_t size = expanded.size() * sizeof(Vertex);
     Vertex *linear = static_cast<Vertex *>(linearAlloc(size));
@@ -274,7 +379,7 @@ int fried_mesh_create(const fried_real *vertices, const fried_real *, int vertex
         id = (int)s_meshes.size();
         s_meshes.emplace_back();
     }
-    s_meshes[id] = {linear, (int)expanded.size()};
+    s_meshes[id] = {linear, (int)expanded.size(), std::move(ranges)};
     return id;
 }
 
@@ -287,7 +392,7 @@ void fried_mesh_destroy(int meshId)
     // The GPU may still be reading it for a frame that is not finished.
     fried_mesh_citro_leave();
     linearFree(s_meshes[meshId].m_vertices);
-    s_meshes[meshId] = {nullptr, 0};
+    s_meshes[meshId] = {nullptr, 0, {}};
     s_freeMeshes.push_back(meshId);
 }
 

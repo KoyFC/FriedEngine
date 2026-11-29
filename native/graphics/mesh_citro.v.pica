@@ -1,6 +1,6 @@
 ; Turns a corner of a mesh into clip space and lights its face as MeshPass does.
 
-.fvec clip[4], normalMatrix[3], light, ambient
+.fvec clip[4], normalMatrix[3], light, ambient, uvScale
 
 .constf constants(0.0, 1.0, 0.001, 0.00392156862745098)
 .alias zeros constants.xxxx
@@ -10,10 +10,12 @@
 
 .out outPosition position
 .out outColor color
+.out outTexcoord texcoord0
 
 .alias inPosition v0
 .alias inColor v1
 .alias inNormal v2
+.alias inUv v3
 
 .proc main
 	mov r0.xyz, inPosition
@@ -47,6 +49,10 @@
 	mul r5.xyz, byteToUnit, r5.xyz
 	mul r5.w, byteToUnit, inColor.w
 	mov outColor, r5
+
+	; The image's corners in its texture.
+	mul r7.xy, uvScale.xy, inUv.xy
+	add outTexcoord.xy, uvScale.zw, r7.xy
 
 	end
 .end
