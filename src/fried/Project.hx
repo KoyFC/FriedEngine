@@ -53,11 +53,24 @@ class Project {
 	}
 
 	public static macro function physics2dGravityX():ExprOf<Float> {
-		return macro $v{gravity(0, 0.0)};
+		return macro $v{gravity("physics2d", 2, 0, 0.0)};
 	}
 
 	public static macro function physics2dGravityY():ExprOf<Float> {
-		return macro $v{gravity(1, 980.0)};
+		return macro $v{gravity("physics2d", 2, 1, 980.0)};
+	}
+
+	// The gravity of the physics3d module in meters a second squared, which points down.
+	public static macro function physics3dGravityX():ExprOf<Float> {
+		return macro $v{gravity("physics3d", 3, 0, 0.0)};
+	}
+
+	public static macro function physics3dGravityY():ExprOf<Float> {
+		return macro $v{gravity("physics3d", 3, 1, -9.81)};
+	}
+
+	public static macro function physics3dGravityZ():ExprOf<Float> {
+		return macro $v{gravity("physics3d", 3, 2, 0.0)};
 	}
 
 	// The scene the game opens with, or an empty string when project.fried names none.
@@ -151,9 +164,9 @@ class Project {
 		return Std.isOfType(node, Float) ? (node : Float) : fallback;
 	}
 
-	static function gravity(axis:Int, fallback:Float):Float {
-		var node:Dynamic = Reflect.field(Reflect.field(read(), "physics2d"), "gravity");
-		return Std.isOfType(node, Array) && (node : Array<Dynamic>).length == 2 && Std.isOfType((node : Array<Dynamic>)[axis], Float) ? (node : Array<Dynamic>)[axis] : fallback;
+	static function gravity(module:String, axes:Int, axis:Int, fallback:Float):Float {
+		var node:Dynamic = Reflect.field(Reflect.field(read(), module), "gravity");
+		return Std.isOfType(node, Array) && (node : Array<Dynamic>).length == axes && Std.isOfType((node : Array<Dynamic>)[axis], Float) ? (node : Array<Dynamic>)[axis] : fallback;
 	}
 
 	static function number(keys:Array<String>, fallback:Int):ExprOf<Int> {

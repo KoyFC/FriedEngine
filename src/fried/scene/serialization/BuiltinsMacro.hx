@@ -13,7 +13,7 @@ class BuiltinsMacro {
 			"fried.scene.Renderer2D", "fried.scene.SpriteRenderer", "fried.scene.Camera", "fried.scene.Canvas", "fried.scene.Label",
 			"fried.scene.TextureRect", "fried.scene.Button", "fried.scene.TouchButton", "fried.scene.VirtualJoystick", "fried.scene.Tilemap",
 			"fried.physics2d.Collider2D", "fried.physics2d.Body2D", "fried.ui.UIDocument", "fried.scene.Camera3D", "fried.scene.MeshRenderer",
-			"fried.scene.Light"
+			"fried.scene.Light", "fried.physics3d.Collider3D", "fried.physics3d.Body3D"
 		], "describeComponent");
 	}
 

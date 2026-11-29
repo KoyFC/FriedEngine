@@ -10,6 +10,7 @@ import fried.graphics3d.MeshFile;
 import fried.graphics3d.PlaneOrientation;
 import fried.physics2d.BodyType;
 import fried.physics2d.ShapeType;
+import fried.physics3d.ShapeType3D;
 import fried.scene.Screen;
 import fried.graphics.Texture;
 import fried.io.Filesystem;
@@ -22,6 +23,7 @@ class FieldCodec {
 	static var orientationNames:Array<String> = ["FaceX", "FaceY", "FaceZ"];
 	static var bodyTypeNames:Array<String> = ["Static", "Kinematic", "Dynamic"];
 	static var shapeTypeNames:Array<String> = ["Box", "Circle", "Capsule", "Polygon"];
+	static var shapeType3DNames:Array<String> = ["Box", "Sphere", "Capsule", "Cylinder"];
 	static var screenNames:Array<String> = ["Top", "Bottom"];
 
 	public static function has(data:Dynamic, name:String):Bool {
@@ -42,6 +44,7 @@ class FieldCodec {
 			case Orientation: orientationNames.copy();
 			case Body: bodyTypeNames.copy();
 			case Shape: shapeTypeNames.copy();
+			case Shape3D: shapeType3DNames.copy();
 			case ScreenSide: screenNames.copy();
 			case _: [];
 		}
@@ -128,6 +131,16 @@ class FieldCodec {
 			case "Capsule": ShapeType.Capsule;
 			case "Polygon": ShapeType.Polygon;
 			case _: invalid(field, "one of " + shapeTypeNames.join(", "));
+		}
+	}
+
+	public static function toShapeType3D(value:Dynamic, field:String):ShapeType3D {
+		return switch (value) {
+			case "Box": ShapeType3D.Box;
+			case "Sphere": ShapeType3D.Sphere;
+			case "Capsule": ShapeType3D.Capsule;
+			case "Cylinder": ShapeType3D.Cylinder;
+			case _: invalid(field, "one of " + shapeType3DNames.join(", "));
 		}
 	}
 
@@ -295,6 +308,10 @@ class FieldCodec {
 		return shapeTypeNames[cast value];
 	}
 
+	public static function fromShapeType3D(value:ShapeType3D):Dynamic {
+		return shapeType3DNames[cast value];
+	}
+
 	public static function fromScreen(value:Screen):Dynamic {
 		return screenNames[cast value];
 	}
@@ -369,6 +386,10 @@ class FieldCodec {
 
 	public static function zeroShapeType():ShapeType {
 		return ShapeType.Box;
+	}
+
+	public static function zeroShapeType3D():ShapeType3D {
+		return ShapeType3D.Box;
 	}
 
 	public static function zeroScreen():Screen {

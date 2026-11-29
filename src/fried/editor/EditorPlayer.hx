@@ -369,7 +369,9 @@ class EditorPlayer {
 		"UIDocument" => "RectTransform",
 		"Camera3D" => "Transform3D",
 		"MeshRenderer" => "Transform3D",
-		"Light" => "Transform3D"
+		"Light" => "Transform3D",
+		"Collider3D" => "Transform3D",
+		"Body3D" => "Transform3D"
 	];
 }
 #end

@@ -49,10 +49,25 @@
     }
   },
   "physics3d": {
-    "default": "none",
+    "default": "kinematic",
     "backends": {
-      "none": {
-        "platforms": "all"
+      "kinematic": {
+        "platforms": "all",
+        "unsupportedFields": {
+          "Body3D": [
+            "angularVelocityX",
+            "angularVelocityY",
+            "angularVelocityZ",
+            "fixedRotation",
+            "bullet"
+          ],
+          "Collider3D": [
+            "shape",
+            "density",
+            "friction",
+            "restitution"
+          ]
+        }
       },
       "jolt": {
         "platforms": [
@@ -61,7 +76,11 @@
           "web",
           "android"
         ],
-        "planned": true
+        "classes": [
+          "JoltWorld",
+          "JoltNative"
+        ],
+        "native": "jolt"
       }
     }
   }
