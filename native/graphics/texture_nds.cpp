@@ -99,7 +99,7 @@ namespace
     }
 
     // glTexImage2D() copies from main RAM by DMA, which does not see the cache.
-    Texture *upload(GL_TEXTURE_TYPE_ENUM format, int width, int height, int side, int sideHeight, const void *texels, int bytes)
+    Texture *upload(GL_TEXTURE_TYPE_ENUM format, int width, int height, int side, int sideHeight, const void *texels, int bytes, int wrap)
     {
         Texture *texture = new (std::nothrow) Texture{{0, width, height, 1, side, sideHeight, format == GL_RGB8_A5}, 1, {}, 0, 0};
         if (!texture)
@@ -113,7 +113,7 @@ namespace
             return nullptr;
         }
         glBindTexture(0, texture->m_public.m_name);
-        if (!glTexImage2D(0, 0, format, sizeEnumOf(side), sizeEnumOf(sideHeight), 0, TEXGEN_OFF, texels))
+        if (!glTexImage2D(0, 0, format, sizeEnumOf(side), sizeEnumOf(sideHeight), 0, TEXGEN_OFF | wrap, texels))
         {
             destroy(texture);
             return nullptr;
@@ -241,7 +241,7 @@ int fried_texture_create_blank(int rendererId, int width, int height)
     }
     std::vector<uint8_t> texels((size_t)side * sideHeight);
 
-    Texture *texture = upload(GL_RGB8_A5, width, height, side, sideHeight, texels.data(), (int)texels.size());
+    Texture *texture = upload(GL_RGB8_A5, width, height, side, sideHeight, texels.data(), (int)texels.size(), 0);
     if (!texture)
     {
         fried_set_last_error("Not enough VRAM for a blank texture");
@@ -342,7 +342,8 @@ int fried_texture_load(int rendererId, const char *path)
 
     int logicalWidth = imported > 1 ? info.m_width : width;
     int logicalHeight = imported > 1 ? info.m_height : height;
-    Texture *texture = upload(GL_RGBA, logicalWidth, logicalHeight, side, sideHeight, texels.data(), (int)(texels.size() * sizeof(uint16_t)));
+    Texture *texture = upload(GL_RGBA, logicalWidth, logicalHeight, side, sideHeight, texels.data(), (int)(texels.size() * sizeof(uint16_t)),
+                               (storedWidth == side ? GL_TEXTURE_WRAP_S : 0) | (storedHeight == sideHeight ? GL_TEXTURE_WRAP_T : 0));
     if (!texture)
     {
         char message[96];

@@ -63,7 +63,7 @@ extern "C"
 }
 
 #ifdef __NDS__
-// A run of polygons of one alpha and one corner count, as the packed commands
+// A run of polygons of one alpha, one corner count and one texture, as the packed commands
 // the geometry engine's FIFO takes: up to four command bytes in a word, then
 // their parameters. A polygon is its normal and its corners as v16 x and y
 // packed in a word and z alone, in units of the mesh's own, with the material
@@ -74,6 +74,10 @@ struct FriedNdsList
     int m_wordCount;
     uint8_t m_alpha;
     uint8_t m_cornerCount;
+    // The texture its coordinates were written for, -1 for none, and the size they were scaled to.
+    int m_textureId;
+    int m_texelWidth;
+    int m_texelHeight;
 };
 
 // Where a list holds the emission of a color, which is the light's ambient

@@ -1,5 +1,6 @@
 #include "math/real.h"
 #include "graphics/mesh.h"
+#include "graphics/texture.h"
 
 #include "handle_pool.h"
 #include "last_error.h"
@@ -10,6 +11,7 @@
 #include <cmath>
 #include <cstring>
 #include <memory>
+#include <numeric>
 #include <new>
 
 // A mesh is turned into what the geometry engine takes once, when it is
@@ -43,6 +45,10 @@ namespace
         int m_cornerCount;
         Vector m_normal;
         uint32_t m_argb;
+        int m_textureId;
+        int m_texelWidth;
+        int m_texelHeight;
+        double m_uvs[4][2];
     };
 
     Vector vertexAt(const fried_real *vertices, int index)
@@ -78,7 +84,7 @@ namespace
     // from b to d, has a and c on either side of it.
     bool joinsIntoQuad(const fried_real *vertices, const Face &first, const Face &second)
     {
-        if (first.m_argb != second.m_argb || first.m_corners[0] != second.m_corners[0] || first.m_corners[2] != second.m_corners[1])
+        if (first.m_argb != second.m_argb || first.m_textureId != second.m_textureId || first.m_corners[0] != second.m_corners[0] || first.m_corners[2] != second.m_corners[1])
         {
             return false;
         }
@@ -118,6 +124,14 @@ namespace
     uint16_t colorOf(uint32_t argb)
     {
         return RGB15(((argb >> 16) & 0xff) >> 3, ((argb >> 8) & 0xff) >> 3, (argb & 0xff) >> 3);
+    }
+
+    // Texel coordinates are 12.4 fixed point in the texels the texture is stored in.
+    uint32_t texCoordOf(const Face &face, int corner)
+    {
+        int u = std::clamp((int)std::lround(face.m_uvs[corner][0] * face.m_texelWidth * 16.0), -32768, 32767);
+        int v = std::clamp((int)std::lround(face.m_uvs[corner][1] * face.m_texelHeight * 16.0), -32768, 32767);
+        return (uint32_t)v << 16 | ((uint32_t)u & 0xffff);
     }
 
     // Gathers commands four to a word, each word followed by the parameters
@@ -243,12 +257,15 @@ namespace
         void add(const Face &face)
         {
             uint8_t alpha = (uint8_t)(face.m_argb >> 24);
-            if (!m_isOpen || alpha != m_alpha || face.m_cornerCount != m_cornerCount)
+            if (!m_isOpen || alpha != m_alpha || face.m_cornerCount != m_cornerCount || face.m_textureId != m_textureId)
             {
                 close();
                 m_isOpen = true;
                 m_alpha = alpha;
                 m_cornerCount = (uint8_t)face.m_cornerCount;
+                m_textureId = face.m_textureId;
+                m_texelWidth = face.m_texelWidth;
+                m_texelHeight = face.m_texelHeight;
                 m_firstWord = m_packer.size();
                 m_color = -1;
             }
@@ -266,6 +283,10 @@ namespace
                                           ((uint32_t)toV10(face.m_normal.m_x) & 0x3ff));
             for (int corner = 0; corner < face.m_cornerCount; ++corner)
             {
+                if (face.m_textureId >= 0)
+                {
+                    m_packer.add(FIFO_TEX_COORD, isCounting ? 0 : texCoordOf(face, corner));
+                }
                 if (isCounting)
                 {
                     m_packer.addVertex(0, 0);
@@ -307,7 +328,7 @@ namespace
             m_packer.flush();
             if (m_lists)
             {
-                m_lists[m_listCount] = {m_words + m_firstWord, m_packer.size() - m_firstWord, m_alpha, m_cornerCount};
+                m_lists[m_listCount] = {m_words + m_firstWord, m_packer.size() - m_firstWord, m_alpha, m_cornerCount, m_textureId, m_texelWidth, m_texelHeight};
             }
             ++m_listCount;
             m_isOpen = false;
@@ -321,24 +342,22 @@ namespace
         bool m_isOpen = false;
         uint8_t m_alpha = 0;
         uint8_t m_cornerCount = 0;
+        int m_textureId = -1;
+        int m_texelWidth = 0;
+        int m_texelHeight = 0;
         int m_firstWord = 0;
         int m_color = -1;
         int m_listCount = 0;
     };
 
-    // Triangles first and quads after, so each kind is begun once.
+    // Triangles first and quads after, so each kind is begun once, and each
+    // texture's faces together.
     template <typename Visit>
-    void forEachFaceInDrawOrder(const Face *faces, int faceCount, Visit visit)
+    void forEachFaceInDrawOrder(const Face *faces, const int *order, int faceCount, Visit visit)
     {
-        for (int cornerCount = 3; cornerCount <= 4; ++cornerCount)
+        for (int index = 0; index < faceCount; ++index)
         {
-            for (int index = 0; index < faceCount; ++index)
-            {
-                if (faces[index].m_cornerCount == cornerCount)
-                {
-                    visit(faces[index]);
-                }
-            }
+            visit(faces[order[index]]);
         }
     }
 
@@ -354,8 +373,8 @@ namespace
     }
 }
 
-int fried_mesh_create(const fried_real *vertices, const fried_real *, int vertexCount, const int *indices, const int *argbColors, int triangleCount,
-                      const int *, const int *, int)
+int fried_mesh_create(const fried_real *vertices, const fried_real *uvs, int vertexCount, const int *indices, const int *argbColors, int triangleCount,
+                      const int *surfaceFirstTriangles, const int *surfaceTextureIds, int surfaceCount)
 {
     if (!vertices || !indices || !argbColors || vertexCount <= 0 || triangleCount <= 0)
     {
@@ -380,15 +399,35 @@ int fried_mesh_create(const fried_real *vertices, const fried_real *, int vertex
         return -1;
     }
 
+    bool hasTextures = uvs && surfaceFirstTriangles && surfaceTextureIds && surfaceCount > 0;
     int faceCount = 0;
+    int surface = 0;
     for (int triangle = 0; triangle < triangleCount; ++triangle)
     {
-        Face face = {{indices[triangle * 3], indices[triangle * 3 + 1], indices[triangle * 3 + 2], 0}, 3, {}, (uint32_t)argbColors[triangle]};
+        Face face = {{indices[triangle * 3], indices[triangle * 3 + 1], indices[triangle * 3 + 2], 0}, 3, {}, (uint32_t)argbColors[triangle], -1, 0, 0, {}};
         face.m_normal = normalOf(vertices, face.m_corners);
+        while (hasTextures && surface + 1 < surfaceCount && triangle >= surfaceFirstTriangles[surface + 1])
+        {
+            ++surface;
+        }
+        const FriedNdsTexture *texture = hasTextures && surfaceTextureIds[surface] >= 0 ? fried_texture_get_nds(surfaceTextureIds[surface]) : nullptr;
+        if (texture)
+        {
+            face.m_textureId = surfaceTextureIds[surface];
+            face.m_texelWidth = texture->m_width >> texture->m_downscaleShift;
+            face.m_texelHeight = texture->m_height >> texture->m_downscaleShift;
+            for (int corner = 0; corner < 3; ++corner)
+            {
+                face.m_uvs[corner][0] = uvs[face.m_corners[corner] * 2];
+                face.m_uvs[corner][1] = uvs[face.m_corners[corner] * 2 + 1];
+            }
+        }
         Face *previous = faceCount > 0 ? &faces[faceCount - 1] : nullptr;
         if (previous && previous->m_cornerCount == 3 && joinsIntoQuad(vertices, *previous, face))
         {
             previous->m_corners[3] = face.m_corners[2];
+            previous->m_uvs[3][0] = face.m_uvs[2][0];
+            previous->m_uvs[3][1] = face.m_uvs[2][1];
             previous->m_cornerCount = 4;
             continue;
         }
@@ -407,8 +446,25 @@ int fried_mesh_create(const fried_real *vertices, const fried_real *, int vertex
         ++mesh->m_unitShift;
     }
 
+    std::unique_ptr<int[]> order(new (std::nothrow) int[faceCount]);
+    if (!order)
+    {
+        destroyMesh(mesh);
+        fried_set_last_error("Not enough memory for the mesh");
+        return -1;
+    }
+    std::iota(order.get(), order.get() + faceCount, 0);
+    const Face *sortedFaces = faces.get();
+    std::stable_sort(order.get(), order.get() + faceCount, [sortedFaces](int a, int b) {
+        if (sortedFaces[a].m_cornerCount != sortedFaces[b].m_cornerCount)
+        {
+            return sortedFaces[a].m_cornerCount < sortedFaces[b].m_cornerCount;
+        }
+        return sortedFaces[a].m_textureId < sortedFaces[b].m_textureId;
+    });
+
     ListBuilder counter(vertices, unit, nullptr, nullptr, nullptr);
-    forEachFaceInDrawOrder(faces.get(), faceCount, [&counter](const Face &face) { counter.add(face); });
+    forEachFaceInDrawOrder(faces.get(), order.get(), faceCount, [&counter](const Face &face) { counter.add(face); });
     counter.finish();
 
     mesh->m_words = new (std::nothrow) uint32_t[counter.wordCount()];
@@ -422,7 +478,7 @@ int fried_mesh_create(const fried_real *vertices, const fried_real *, int vertex
     }
 
     ListBuilder builder(vertices, unit, mesh->m_words, mesh->m_lists, mesh->m_emissions);
-    forEachFaceInDrawOrder(faces.get(), faceCount, [&builder](const Face &face) { builder.add(face); });
+    forEachFaceInDrawOrder(faces.get(), order.get(), faceCount, [&builder](const Face &face) { builder.add(face); });
     builder.finish();
     mesh->m_wordCount = builder.wordCount();
     mesh->m_listCount = builder.listCount();

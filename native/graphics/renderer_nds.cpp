@@ -1373,7 +1373,12 @@ void fried_renderer_draw_mesh(int rendererId, int meshId, const fried_real *plac
     for (int index = 0; index < mesh->m_listCount; ++index)
     {
         const FriedNdsList &list = mesh->m_lists[index];
-        if (startPolygons(list.m_cornerCount == 4 ? GL_QUADS : GL_TRIANGLES, list.m_alpha, nullptr, s_meshCulling | POLY_FORMAT_LIGHT0))
+        const FriedNdsTexture *texture = list.m_textureId >= 0 ? fried_texture_get_nds(list.m_textureId) : nullptr;
+        if (texture && ((texture->m_width >> texture->m_downscaleShift) != list.m_texelWidth || (texture->m_height >> texture->m_downscaleShift) != list.m_texelHeight))
+        {
+            texture = nullptr;
+        }
+        if (startPolygons(list.m_cornerCount == 4 ? GL_QUADS : GL_TRIANGLES, list.m_alpha, texture, s_meshCulling | POLY_FORMAT_LIGHT0))
         {
             sendCommands(list.m_words, list.m_wordCount);
             glEnd();

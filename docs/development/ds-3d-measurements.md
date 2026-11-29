@@ -50,3 +50,4 @@ The size of the lists is about that of the polygons they replace, 32 bytes a tri
 
 - Whether a DS spends its time as the emulator does. If the CPU writes the polygons faster than the engine takes them there, the FIFO fills and the CPU waits, and the saving of display lists is smaller than the figures above, which are an upper bound. Running the same scene with a ROM from before and one from after, on a DS, and comparing the `work` each prints, shows it.
 - Meshes with an alpha below 255, and a mesh drawn under two different ambient lights in a frame, take paths the measurements did not exercise.
+- What a texture costs. A polygon of a surface with an image carries one more command for each corner (4 bytes of parameter, 12 for a triangle) and the geometry engine fetches the texels, and neither was measured: the lists above are those of untextured meshes.
