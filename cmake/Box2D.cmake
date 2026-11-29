@@ -52,6 +52,10 @@ function(fried_link_module_box2d target_name)
         add_library(fried_box2d STATIC ${_box2d_files})
         target_include_directories(fried_box2d PUBLIC "${_source}/include" PRIVATE "${_source}/src")
         set_target_properties(fried_box2d PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS ON C_VISIBILITY_PRESET hidden POSITION_INDEPENDENT_CODE ON)
+        if(VITA)
+            # vita-elf-create cannot read the position independent code's relocations.
+            set_target_properties(fried_box2d PROPERTIES POSITION_INDEPENDENT_CODE OFF)
+        endif()
         if(NOT MSVC)
             # Box2D's results are the same on every machine only without fused multiply-adds.
             target_compile_options(fried_box2d PRIVATE -ffp-contract=off -w)
