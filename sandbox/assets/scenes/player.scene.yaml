@@ -8,13 +8,10 @@ objects:
       - type: SpriteRenderer
         texture: {root: game, path: sprite.png}
       - {type: Player, speed: 240}
+      - {type: Body2D, velocityX: 0, velocityY: 0}
     children:
       - id: player-hitbox
         name: Player hitbox
         transform: {type: Transform2D}
         components:
           - {type: Collider2D, height: 16, width: 16}
-      - id: player-body
-        name: Player body
-        components:
-          - {type: Body2D, velocityX: 0, velocityY: 0}

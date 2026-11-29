@@ -4,7 +4,7 @@
 
 ## Components
 
-`Collider2D` is the box described in [Collisions](collisions.md), with a `shape` inside it: `Box`, `Circle`, `Capsule` or `Polygon`. The box is always the collider's size and its top left corner is its object's position; a circle is as wide as the shorter side of the box, a capsule is upright, and a polygon is convex, up to eight points, written as pairs of pixels from the box's corner (`"0,16 16,16 8,0"`). Without a `Body2D` a collider is a static solid.
+`Collider2D` is the box described in [Collisions](collisions.md), with a `shape` inside it: `Box`, `Circle`, `Capsule` or `Polygon`. The box is always the collider's size and its top left corner is its object's position; a circle is as wide as the shorter side of the box, a capsule is upright, and a polygon is convex, up to eight points, written as pairs of pixels from the box's corner (`"0,16 16,16 8,0"`). Without a `Body2D` a collider is a static solid. On `box2d` a collider belongs to the `Body2D` on its own object or on one of its parents, so a body on a sibling object does not stop at it, which the default backend tolerated.
 
 `Body2D` has a `bodyType` and a velocity in pixels a second:
 
