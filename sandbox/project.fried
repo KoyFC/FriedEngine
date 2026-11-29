@@ -36,6 +36,8 @@ input:
           type: button
       enabled: true
       name: Gameplay
+modules:
+  physics2d: box2d
 name: Fried Sandbox
 organization: Fried Engine
 physicsRate: 50
@@ -43,14 +45,10 @@ platforms:
   3ds: {}
   android: {}
   cg50: {}
-  nds:
-    lto: true
-  pc:
-    modules:
-      physics2d: box2d
+  nds: {lto: true}
+  pc: {}
   switch: {}
-  vita:
-    titleId: FRIE00001
+  vita: {titleId: FRIE00001}
   web: {}
 startScene: sandbox
 version: "01.00"
