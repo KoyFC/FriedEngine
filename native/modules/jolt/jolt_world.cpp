@@ -30,10 +30,10 @@
 #include <unordered_map>
 #include <vector>
 
-#ifdef __vita__
+#if defined(__vita__) || defined(__3DS__) || defined(__SWITCH__)
 #include <malloc.h>
 
-// Jolt's aligned allocation calls it, and the Vita's C library only has memalign.
+// Jolt's aligned allocation calls it, and the C libraries of the Vita, the 3DS and the Switch only have memalign.
 extern "C" int posix_memalign(void **memory, size_t alignment, size_t size)
 {
     *memory = memalign(alignment, size);
