@@ -26,13 +26,12 @@ class BoxMesh extends PrimitiveMesh {
 		var width = Std.int(Math.max(subdivideWidth, 0)) + 1;
 		var height = Std.int(Math.max(subdivideHeight, 0)) + 1;
 		var depth = Std.int(Math.max(subdivideDepth, 0)) + 1;
-		var third = 1.0 / 3.0;
-		builder.grid(-x, y, -z, sizeX, 0, 0, 0, -sizeY, 0, width, height, 0, 0, third, 0.5);
-		builder.grid(x, y, -z, 0, 0, sizeZ, 0, -sizeY, 0, depth, height, third, 0, third, 0.5);
-		builder.grid(x, y, z, -sizeX, 0, 0, 0, -sizeY, 0, width, height, 2 * third, 0, third, 0.5);
-		builder.grid(-x, y, z, 0, 0, -sizeZ, 0, -sizeY, 0, depth, height, 0, 0.5, third, 0.5);
-		builder.grid(-x, y, z, sizeX, 0, 0, 0, 0, -sizeZ, width, depth, third, 0.5, third, 0.5);
-		builder.grid(-x, -y, -z, sizeX, 0, 0, 0, 0, sizeZ, width, depth, 2 * third, 0.5, third, 0.5);
+		builder.grid(-x, y, -z, sizeX, 0, 0, 0, -sizeY, 0, width, height, 0, 0, 1, 1);
+		builder.grid(x, y, -z, 0, 0, sizeZ, 0, -sizeY, 0, depth, height, 0, 0, 1, 1);
+		builder.grid(x, y, z, -sizeX, 0, 0, 0, -sizeY, 0, width, height, 0, 0, 1, 1);
+		builder.grid(-x, y, z, 0, 0, -sizeZ, 0, -sizeY, 0, depth, height, 0, 0, 1, 1);
+		builder.grid(-x, y, z, sizeX, 0, 0, 0, 0, -sizeZ, width, depth, 0, 0, 1, 1);
+		builder.grid(-x, -y, -z, sizeX, 0, 0, 0, 0, sizeZ, width, depth, 0, 0, 1, 1);
 	}
 
 	function set_sizeX(value:Float):Float {
