@@ -53,7 +53,9 @@ function(fried_link_module_jolt target_name)
         target_compile_features(fried_jolt PUBLIC cxx_std_17)
         # These change the layout of what Jolt's headers declare, so the code that includes them is built with them too.
         target_compile_definitions(fried_jolt PUBLIC JPH_CROSS_PLATFORM_DETERMINISTIC JPH_OBJECT_LAYER_BITS=32)
-        set_target_properties(fried_jolt PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON POSITION_INDEPENDENT_CODE ON)
+        # Its 130 files are built in a few, since a generator that does not limit its jobs, such as the editor's, would start them all at once.
+        set_target_properties(fried_jolt PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON POSITION_INDEPENDENT_CODE ON
+            UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 24)
         if(NOT MSVC)
             # Jolt's results are the same on every machine only without fused multiply-adds.
             target_compile_options(fried_jolt PRIVATE -ffp-contract=off -w)
