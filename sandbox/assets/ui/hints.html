@@ -5,12 +5,18 @@
 		<style>
 			body { display: flex; align-items: flex-start; padding: 12px; }
 			.hints { width: 440px; }
+			.small .hints { width: 600px; }
+			.small .key { width: 96px; }
+			.small .heading { font-size: 28px; }
+			.small { font-size: 24px; }
 		</style>
 	</head>
 	<body>
 		<div class="panel hints">
-			<h2 class="heading">Controls</h2>
-			<p class="muted">Run {{runs}}</p>
+			<div class="row">
+				<h2 class="heading">Controls</h2>
+				<p class="muted">Run {{runs}}</p>
+			</div>
 			<div class="cols">
 				<div>
 					<div class="row"><span class="key">Space</span><span class="muted">Sound</span></div>

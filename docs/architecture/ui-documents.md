@@ -90,6 +90,12 @@ The arrow keys, the D-pad and the left stick (pushed past half way, once for eac
 
 A press on a `<button>`, or on an element with an `onClick`, is held until it is let go, and `onClick` is called when it is let go over the same element. `:hover` and `:active` are set on the element under the pointer and on its ancestors, and `:active` ends when the pointer leaves what took the press. A press or a click is marked as handled only when it lands on something that takes it or on an element with a background that is not transparent, so a transparent part of a document lets the pointer through to the game.
 
+## From code and on small screens
+
+A document can be made without a scene file: an object with a `RectTransform` and a `@:ui` class, added to a scene, is enough, and the sandbox's debug overlay does it on a scene of its own that is pushed on the renderer of the screen it shows on. Set `focusOnReady` to `false` and `focusable` to `false` on the buttons of a document that must leave the arrow keys and Enter to the game, since a focusable button takes them.
+
+A document does not compensate for a display that shrinks the game, as the sandbox's 480 pixel height does on the DS, where 14 pixels of text are about 6 on the screen. A document that must be read there adds a class to its body from code (`root.classList.add("small")`) when `renderer.pixelScale` is low, and its sheet writes the larger sizes under that class. The sandbox does it with `SmallScreens.mark`. Nothing was measured on a DS or a 3DS for this.
+
 ## Layout is lazy
 
 The style of an element is worked out again only when its classes or states changed, and then for it and its descendants, and the layout only after a style, a text, a visibility or the size of the node changed.

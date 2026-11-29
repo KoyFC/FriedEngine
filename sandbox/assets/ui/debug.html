@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<link rel="stylesheet" href="theme.css" />
+		<style>
+			body { display: flex; justify-content: flex-end; align-items: flex-end; padding: 12px; }
+			.debug { width: 330px; }
+			.debug button { padding: 4px 8px; }
+			.debug .cols { gap: 12px; }
+			.actions { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+			.actions button { flex: 1; min-width: 0; width: 100px; }
+			.own-screen { padding: 0; }
+			.own-screen .debug { flex: 1; width: auto; }
+			.small { font-size: 24px; }
+			.small .heading { font-size: 28px; }
+		</style>
+	</head>
+	<body>
+		<div class="panel debug">
+			<div class="row">
+				<p class="heading">{{fps}}</p>
+				<p class="muted">fps</p>
+				<p class="muted">{{sceneName}}</p>
+			</div>
+			<div class="cols">
+				<div><p class="muted">Frame {{frame}}</p></div>
+				<div><p class="muted">Queue {{queue}}</p></div>
+				<div><p class="muted">Heap {{heap}}</p></div>
+			</div>
+			<div class="cols">
+				<div>
+					<p id="detail0" class="muted"></p>
+					<p id="detail1" class="muted"></p>
+					<p id="detail2" class="muted"></p>
+				</div>
+				<div>
+					<p id="detail3" class="muted"></p>
+					<p id="detail4" class="muted"></p>
+					<p id="detail5" class="muted"></p>
+				</div>
+			</div>
+			<div class="actions">
+				<div id="row0" class="row"><button id="action0"></button><button id="action1"></button></div>
+				<div id="row1" class="row"><button id="action2"></button><button id="action3"></button></div>
+				<div id="row2" class="row"><button id="action4"></button><button id="action5"></button></div>
+				<div id="row3" class="row"><button id="action6"></button><button id="action7"></button></div>
+			</div>
+		</div>
+	</body>
+</html>

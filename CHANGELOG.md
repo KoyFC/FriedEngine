@@ -18,6 +18,7 @@ All notable changes to Fried Engine are written here, newest version first.
 - `Canvas` and `Camera` have a `screen` (`Top` or `Bottom`) for the DS and the 3DS: a canvas on the bottom screen is drawn, laid out and given input there, and a camera set to it draws the world on it. The game opens the bottom screen when a scene needs it, see [Game objects](https://koyfc.github.io/FriedEngine/architecture/game-objects/).
 
 ### Changed
+- The sandbox's menu, HUD, controls panel and debug overlay (F3) are `UIDocument`s written in HTML and CSS (`ui/menu.html`, `hud.html`, `hints.html` and `debug.html`) with one flat theme, in place of boxes and labels placed from code.
 - A root `modules` choice that a platform cannot run, such as `box2d` on the DS, makes that platform use the module's default instead of failing the build.
 - The 2D physics classes are in `fried.physics2d` and have a 2D suffix: `Collider2D`, `Body2D` (was `KinematicBody`), `Physics2D` and `RaycastHit2D`. Scenes name the components `Collider2D` and `Body2D`, and `fried_import migrate-scenes` writes them.
 - The editor protocol is 9: `schema` carries the modules and the module and backend of each class, and `bounds3D` carries, in the world, the middle of an object's mesh and the turn and scale of its parent and its own turn and the extent of its mesh in its own axes (`box`), which the editor's 3D gizmos are drawn and dragged from, in place of the axes already projected on the frame.
