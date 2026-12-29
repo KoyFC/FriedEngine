@@ -2,7 +2,6 @@ package fried.scene;
 
 import fried.graphics.DrawQueue;
 import fried.graphics.Renderer;
-import fried.graphics3d.MeshPass;
 import fried.input.InputEvent;
 import fried.physics2d.Collider2D;
 import fried.physics2d.ColliderGrid;
@@ -31,7 +30,7 @@ class Scene {
 	public var camera(default, set):Null<Camera>;
 
 	// What the scene's meshes are drawn through. A scene has a camera or a camera3D, and two scenes loaded together give a game both.
-	public var camera3D:Null<Camera3D>;
+	public var camera3D(get, set):Null<Camera3D>;
 
 	// What the world is drawn through on the bottom screen of a console with two, the first camera of the scene that is set to it, which a scene that does not have one does not draw the world on it for.
 	public var bottomCamera:Null<Camera>;
@@ -68,8 +67,12 @@ class Scene {
 	var bodyList:Array<Body2D>;
 	var steppers:Array<SceneStepper>;
 	var drawList:Array<Component>;
-	var meshList:Array<MeshRenderer>;
-	var lightList:Array<Light>;
+	var meshList:Array<Component>;
+	var lightList:Array<Component>;
+	var meshDrawer:Null<MeshDrawer>;
+
+	// What camera3D reads, held as a component for the reason MeshDrawer takes them.
+	var view3D:Null<Component>;
 	var eventTree:Array<Component>;
 	var eventList:Array<Component>;
 	var canvasBuckets:Array<CanvasBucket>;
@@ -118,6 +121,15 @@ class Scene {
 		if (value != null) {
 			value.viewScene = this;
 		}
+		return value;
+	}
+
+	inline function get_camera3D():Null<Camera3D> {
+		return cast view3D;
+	}
+
+	inline function set_camera3D(value:Null<Camera3D>):Null<Camera3D> {
+		view3D = value;
 		return value;
 	}
 
@@ -298,10 +310,10 @@ class Scene {
 				bodyList.push(cast component);
 			}
 			if ((flags & Component.MESH) != 0) {
-				meshList.push(cast component);
+				meshList.push(component);
 			}
 			if ((flags & Component.LIGHT) != 0) {
-				lightList.push(cast component);
+				lightList.push(component);
 			}
 		}
 		for (child in node.children) {
@@ -456,10 +468,10 @@ class Scene {
 		#if fried_editor
 		if (!isMeshesHidden) {
 		#end
-			if (isTop && camera3D != null && camera3D.isOn && meshList.length > 0) {
+			if (isTop && view3D != null && view3D.isOn && meshList.length > 0 && meshDrawer != null) {
 				var camera2D = DrawQueue.currentCamera;
 				DrawQueue.currentCamera = null;
-				MeshPass.draw(camera3D, firstLight(), meshList, renderer.width, renderer.height);
+				meshDrawer.draw(view3D, lightList, meshList, renderer.width, renderer.height);
 				DrawQueue.currentCamera = camera2D;
 			}
 		#if fried_editor
@@ -498,15 +510,6 @@ class Scene {
 		}
 		DrawQueue.currentLayerIndex = world;
 		DrawQueue.currentCamera = view != null ? view.view : null;
-	}
-
-	function firstLight():Null<Light> {
-		for (light in lightList) {
-			if (light.isOn) {
-				return light;
-			}
-		}
-		return null;
 	}
 
 	// Top first, the reverse of the order things are drawn in, and a higher priority before a lower one.
@@ -565,7 +568,7 @@ class Scene {
 			child.gameObject.destroyTree();
 		}
 		camera = null;
-		camera3D = null;
+		view3D = null;
 		bottomCamera = null;
 		colliderGrid.dispose();
 		for (stepper in steppers) {

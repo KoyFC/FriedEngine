@@ -4,13 +4,18 @@ import fried.graphics.Color;
 import fried.graphics.DrawQueue;
 import fried.graphics.Texture;
 import fried.scene.Camera3D;
+import fried.scene.Component;
 import fried.scene.Light;
+import fried.scene.MeshDrawer;
 import fried.scene.MeshRenderer;
 
 // Draws every mesh of a scene through its camera. A triangle is seen from the side its corners turn clockwise on, and not drawn from the other.
 //
 // Where a renderer draws meshes itself, each one is sent as the numbers that place it. Everywhere else the triangles of all the meshes are worked out here and sorted together, farthest first, as one batch.
-class MeshPass {
+@:allow(fried.scene)
+class MeshPass implements MeshDrawer {
+	static final shared:MeshPass = new MeshPass();
+
 	// In the order graphics/mesh.h lists them.
 	static inline var PLACEMENT_SIZE = 26;
 
@@ -51,7 +56,21 @@ class MeshPass {
 	static var clippedOther:Array<Float> = [for (index in 0...CLIP_STRIDE * 6) 0.0];
 	static var ambient:Float = 1.0;
 
-	public static function draw(camera:Camera3D, light:Null<Light>, meshes:Array<MeshRenderer>, width:Float, height:Float):Void {
+	function new() {}
+
+	// The meshes are lit by the first light that is on.
+	public function draw(camera:Component, lights:Array<Component>, meshes:Array<Component>, width:Float, height:Float):Void {
+		var light:Null<Light> = null;
+		for (component in lights) {
+			if (component.isOn) {
+				light = cast component;
+				break;
+			}
+		}
+		drawMeshes(cast camera, light, meshes, width, height);
+	}
+
+	static function drawMeshes(camera:Camera3D, light:Null<Light>, meshes:Array<Component>, width:Float, height:Float):Void {
 		var lightX = 0.0;
 		var lightY = 0.0;
 		var lightZ = 0.0;
@@ -70,7 +89,8 @@ class MeshPass {
 		// Where the renderer draws the meshes, none of these arrays is used, and a mesh it could not take grows them when it is reached.
 		if (!drawsMeshes) {
 			var capacity = 0;
-			for (instance in meshes) {
+			for (component in meshes) {
+				var instance:MeshRenderer = cast component;
 				if (instance.mesh != null) {
 					capacity += instance.mesh.triangleCount;
 				}
@@ -79,7 +99,8 @@ class MeshPass {
 		}
 
 		var total = 0;
-		for (instance in meshes) {
+		for (component in meshes) {
+			var instance:MeshRenderer = cast component;
 			var mesh = instance.mesh;
 			if (!instance.isOn || mesh == null) {
 				continue;
