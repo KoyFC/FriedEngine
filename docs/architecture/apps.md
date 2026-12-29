@@ -124,6 +124,10 @@ modules:
 
 With it, `fried.audio.Sound` and `fried.audio.Music` work as in a game. `physics2d` and `physics3d` require `scenes`. `App.run()` loads no scene files and registers no components: a program that wants those is a game, started by `fried.Entry`, see [Starting a game](starting-a-game.md).
 
+## Its own C++
+
+An app, like a game, can build C++ of its own from a `native/` folder, see [A project's own C++](project-native.md).
+
 ## What is not available
 
 While their module is off:

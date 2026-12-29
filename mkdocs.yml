@@ -67,6 +67,7 @@ nav:
       - architecture/scene-files.md
       - architecture/starting-a-game.md
       - architecture/apps.md
+      - architecture/project-native.md
       - architecture/editor-player.md
       - architecture/3d.md
       - architecture/meshes.md

@@ -18,6 +18,7 @@ These pages describe the decisions behind what is currently implemented, and why
 - [Scene files](scene-files.md)
 - [Starting a game](starting-a-game.md)
 - [Writing an app](apps.md)
+- [A project's own C++](project-native.md)
 - [Editor player](editor-player.md)
 - [3D](3d.md)
 - [Meshes, materials and models](meshes.md)
