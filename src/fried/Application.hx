@@ -41,7 +41,7 @@ class Application {
 		if (ApplicationNative.init() != 0) {
 			throw NativeError.describe("Failed to initialize SDL");
 		}
-		fried.audio.AudioDevice.open();
+		Modules.ifOn("audio", fried.audio.AudioDevice.open());
 		platformName = ApplicationNative.platformName();
 		Filesystem.init();
 		UserData.init();
@@ -59,7 +59,7 @@ class Application {
 		for (cleanup in cleanups) {
 			cleanup();
 		}
-		fried.audio.AudioDevice.close();
+		Modules.ifOn("audio", fried.audio.AudioDevice.close());
 		ApplicationNative.shutdown();
 		Filesystem.shutdown();
 		Log.closeFile();

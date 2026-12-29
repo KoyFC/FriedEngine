@@ -4,7 +4,6 @@ package fried.editor;
 import fried.Profile;
 import fried.Project;
 import fried.Time;
-import fried.audio.Music;
 import fried.editor.EditorConnection;
 import fried.input.Input;
 import fried.input.InputMaps;
@@ -304,12 +303,12 @@ class PlayRunner extends BootObserver {
 				var isPaused = message.paused == true;
 				Application.isSuspended = isPaused;
 				// The music is silenced and brought back, since a paused game that keeps playing it is not a stopped one.
-				if (isPaused && !wasPaused) {
-					volumeBeforePause = Music.volume;
-					Music.volume = 0.0;
+				Modules.ifOn("audio", if (isPaused && !wasPaused) {
+					volumeBeforePause = fried.audio.Music.volume;
+					fried.audio.Music.volume = 0.0;
 				} else if (!isPaused && wasPaused) {
-					Music.volume = volumeBeforePause;
-				}
+					fried.audio.Music.volume = volumeBeforePause;
+				});
 			case "step":
 				Application.stepFrame();
 			case "speed":

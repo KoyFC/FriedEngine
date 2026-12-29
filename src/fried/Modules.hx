@@ -289,6 +289,11 @@ class Modules {
 		return macro {};
 	}
 
+	// The expression while the module is on, and nothing while project.fried turns it off, in the editor too.
+	public static macro function ifOn(module:String, expr:Expr):Expr {
+		return isOff(module) ? macro {} : expr;
+	}
+
 	// Whether the build holds the code of a backend: some platform of the project uses it, or the editor, which plays as any of them.
 	public static macro function usesBackend(module:String, backend:String):Expr {
 		return macro $v{isInBuild(module, backend)};
