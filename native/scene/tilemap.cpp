@@ -92,12 +92,12 @@ extern "C"
         {
             for (int column = 0; column < width; ++column)
             {
-                if (map->m_cells[row * width + column] == 0 || taken[row * width + column])
+                if ((map->m_cells[row * width + column] & FRIED_TILE_MASK) == 0 || taken[row * width + column])
                 {
                     continue;
                 }
                 int runEnd = column + 1;
-                while (runEnd < width && map->m_cells[row * width + runEnd] != 0 && !taken[row * width + runEnd])
+                while (runEnd < width && (map->m_cells[row * width + runEnd] & FRIED_TILE_MASK) != 0 && !taken[row * width + runEnd])
                 {
                     ++runEnd;
                 }
@@ -107,7 +107,7 @@ extern "C"
                     bool isWholeRun = true;
                     for (int at = column; at < runEnd; ++at)
                     {
-                        if (map->m_cells[rowEnd * width + at] == 0 || taken[rowEnd * width + at])
+                        if ((map->m_cells[rowEnd * width + at] & FRIED_TILE_MASK) == 0 || taken[rowEnd * width + at])
                         {
                             isWholeRun = false;
                             break;

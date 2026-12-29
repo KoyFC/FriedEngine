@@ -52,15 +52,17 @@ namespace
             for (int column = firstColumn; column < endColumn; ++column)
             {
                 int cell = map->m_cells[row * map->m_width + column];
-                if (cell == 0)
+                if ((cell & FRIED_TILE_MASK) == 0)
                 {
                     continue;
                 }
-                int tile = cell - 1;
+                int sourceX;
+                int sourceY;
+                fried_tilemap_tile_origin(*map, (cell & FRIED_TILE_MASK) - 1, sourceX, sourceY);
                 float left = originX + (float)column * tileWidth;
                 float right = originX + (float)(column + 1) * tileWidth;
-                fried_renderer_draw_texture_ex(rendererId, record[1], (tile % map->m_columns) * map->m_tileWidth, (tile / map->m_columns) * map->m_tileHeight, map->m_tileWidth, map->m_tileHeight,
-                                               left, top, right - left, bottom - top, 0.0f, 0);
+                fried_renderer_draw_texture_ex(rendererId, record[1], sourceX, sourceY, map->m_tileWidth, map->m_tileHeight,
+                                               left, top, right - left, bottom - top, 0.0f, cell >> FRIED_TILE_FLIP_SHIFT);
             }
         }
     }

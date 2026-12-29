@@ -804,10 +804,37 @@ namespace
 
     constexpr int s_tileEdgeCapacity = 96;
 
+    // Coordinates that run backwards start a sixteenth of a texel inside the tile, so a pixel sampled at its left or top edge does not read the neighbour's.
+    ITCM_CODE __attribute__((always_inline)) inline TexelRegion tileRegion(const FriedNdsTexture &texture, const FriedTilemap &map, int cell)
+    {
+        int sourceX;
+        int sourceY;
+        fried_tilemap_tile_origin(map, (cell & FRIED_TILE_MASK) - 1, sourceX, sourceY);
+        TexelRegion region = regionOf(texture, sourceX, sourceY, map.m_tileWidth, map.m_tileHeight, 0);
+        const int flipMode = cell >> FRIED_TILE_FLIP_SHIFT;
+        if (flipMode & s_flipHorizontal)
+        {
+            const int low = region.m_u0;
+            region.m_u0 = region.m_u1 - 1;
+            region.m_u1 = low;
+        }
+        if (flipMode & s_flipVertical)
+        {
+            const int low = region.m_v0;
+            region.m_v0 = region.m_v1 - 1;
+            region.m_v1 = low;
+        }
+        return region;
+    }
+
     // The tiles one at a time, each placed and drawn as a texture record: for a tileset that is translucent, or a view of more tiles than the edge tables hold.
     ITCM_CODE void drawTilesOneByOne(PolygonList &list, const BatchView &view, const int *record, const FriedTilemap *map, const LogicalRect &origin, int firstColumn, int firstRow, int endColumn, int endRow)
     {
-        int tileRecord[s_recordInts] = {s_textureRecord, record[1], 0, 0, map->m_tileWidth, map->m_tileHeight, 0, 0};
+        const FriedNdsTexture *texture = fried_texture_get_nds(record[1]);
+        if (!texture)
+        {
+            return;
+        }
         for (int row = firstRow; row < endRow; ++row)
         {
             const uint16_t *cells = map->m_cells + row * map->m_width;
@@ -815,14 +842,15 @@ namespace
             for (int column = firstColumn; column < endColumn; ++column)
             {
                 int cell = cells[column];
-                if (cell == 0)
+                if ((cell & FRIED_TILE_MASK) == 0 || !startList(list, texture, 255))
                 {
                     continue;
                 }
-                int tile = cell - 1;
-                tileRecord[2] = (tile % map->m_columns) * map->m_tileWidth;
-                tileRecord[3] = (tile / map->m_columns) * map->m_tileHeight;
-                drawTextureRecord(list, view, tileRecord, {origin.m_x + column * origin.m_width, top, origin.m_width, origin.m_height}, false, 0);
+                glColor(toVertexColor(255, 255, 255));
+                Edges edges = edgesOf(view, {origin.m_x + column * origin.m_width, top, origin.m_width, origin.m_height});
+                TexelRegion region = tileRegion(*texture, *map, cell);
+                quad(edges, region.m_u0, region.m_v0, region.m_u1, region.m_v1);
+                finishDraw(list);
             }
         }
     }
@@ -889,12 +917,11 @@ namespace
             for (int column = firstColumn; column < endColumn; ++column)
             {
                 int cell = cells[column];
-                if (cell == 0)
+                if ((cell & FRIED_TILE_MASK) == 0)
                 {
                     continue;
                 }
-                int tile = cell - 1;
-                TexelRegion region = regionOf(*texture, (tile % map->m_columns) * map->m_tileWidth, (tile / map->m_columns) * map->m_tileHeight, map->m_tileWidth, map->m_tileHeight, 0);
+                TexelRegion region = tileRegion(*texture, *map, cell);
                 quad({columnEdges[column - firstColumn], top, columnEdges[column - firstColumn + 1], bottom}, region.m_u0, region.m_v0, region.m_u1, region.m_v1);
             }
         }

@@ -11,9 +11,20 @@ struct FriedTilemap
     int m_tileHeight;
     // The tiles in a row of the tileset texture.
     int m_columns;
-    // A cell holds 0 for no tile, or the tile's place in the tileset plus one, counting along the rows.
+    // A cell's low bits hold 0 for no tile, or the tile's place in the tileset plus one, counting along the rows, and its top two bits flip it.
     uint16_t *m_cells;
 };
+
+constexpr int FRIED_TILE_MASK = 0x3fff;
+// What a cell is shifted by to leave its flip, as fried.graphics.FlipMode numbers them.
+constexpr int FRIED_TILE_FLIP_SHIFT = 14;
+
+// Where the texture holds a tile, counted from 0, in pixels of the picture.
+inline void fried_tilemap_tile_origin(const FriedTilemap &map, int tile, int &x, int &y)
+{
+    x = (tile % map.m_columns) * map.m_tileWidth;
+    y = (tile / map.m_columns) * map.m_tileHeight;
+}
 
 extern "C"
 {

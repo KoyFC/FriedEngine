@@ -7,6 +7,10 @@ import fried.physics2d.ColliderFactory;
 // A grid of tiles taken from one picture, which is drawn as the cells it holds. The grid lives in the native layer and the renderer draws only the tiles the screen shows, so a large map costs no more than the part in view. Its position is its top left corner, it is scaled with its parent and it is never turned.
 @:serializable
 class Tilemap extends Renderer2D {
+	// Added to a cell's number to flip its tile.
+	public static inline var FLIP_X = 0x4000;
+	public static inline var FLIP_Y = 0x8000;
+
 	public var texture(default, set):Texture;
 
 	// The size of a tile in pixels of the picture, which is cut into tiles along its rows.
@@ -17,7 +21,7 @@ class Tilemap extends Renderer2D {
 	public var mapWidth(default, set):Int;
 	public var mapHeight(default, set):Int;
 
-	// The tiles as a scene file keeps them: one line for each row, and in it the number of each cell separated by spaces, 0 for no tile and otherwise the tile's place in the picture counting along its rows from 1. setCell() changes the map that is running and not this.
+	// The tiles as a scene file keeps them: one line for each row, and in it the number of each cell separated by spaces, 0 for no tile and otherwise the tile's place in the picture counting along its rows from 1, plus FLIP_X and FLIP_Y if it is flipped. setCell() changes the map that is running and not this.
 	public var cells(default, set):String;
 
 	// Whether every cell that holds a tile stops what is on the layer below. The cells are covered by as few boxes as the native layer finds, which are colliders on objects below this one and that Physics2D finds like any other.
