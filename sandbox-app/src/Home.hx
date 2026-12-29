@@ -14,7 +14,7 @@ class Home extends TextLayer {
 
 	override function update(delta:Float):Void {
 		if (Input.isKeyDown(Key.Space) || Input.isGamepadButtonDown(Input.gamepadAcceptButton) || Input.isTouchDown()) {
-			count++;
+			count = Counter.next(count);
 		}
 	}
 
