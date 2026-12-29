@@ -1,10 +1,12 @@
 package fried.audio;
 
+import fried.Application;
 import fried.NativeError;
 
 class Sound {
 	static var soundsByPath:Map<String, Sound> = new Map();
 	static var activeSounds:Array<Sound> = [];
+	static var isCleanupRegistered:Bool = false;
 
 	var id:Int;
 	var path:String;
@@ -27,6 +29,10 @@ class Sound {
 			throw NativeError.describe('Failed to load sound: $path');
 		}
 		this.path = path;
+		if (!isCleanupRegistered) {
+			isCleanupRegistered = true;
+			Application.addCleanup(destroyAll);
+		}
 
 		soundsByPath.set(path, this);
 		activeSounds.push(this);
@@ -45,7 +51,6 @@ class Sound {
 		path = null;
 	}
 
-	@:allow(fried.Application)
 	static function destroyAll():Void {
 		for (sound in activeSounds.copy()) {
 			sound.destroy();

@@ -1,6 +1,5 @@
 package fried;
 
-import fried.audio.Sound;
 import fried.graphics.DrawQueue;
 import fried.graphics.Font;
 import fried.graphics.Renderer;
@@ -18,6 +17,8 @@ class Application {
 
 	@:allow(fried.scene.SceneHost)
 	static var host:Null<FrameHost>;
+
+	static var cleanups:Array<Void->Void> = [];
 
 	// The key `project.fried` and scene files use for this platform: pc, vita, switch, 3ds, nds, cg50, web or android.
 	public static var platformName(default, null):String;
@@ -59,11 +60,19 @@ class Application {
 		}
 		destroyRenderers();
 		Font.destroyAll();
-		Sound.destroyAll();
+		for (cleanup in cleanups) {
+			cleanup();
+		}
 		ApplicationNative.shutdown();
 		Filesystem.shutdown();
 		Log.closeFile();
 		isRunning = false;
+	}
+
+	// Runs the callback at every shutdown, after the fonts are destroyed and before the platform shuts down.
+	@:allow(fried.audio.Sound)
+	static function addCleanup(cleanup:Void->Void):Void {
+		cleanups.push(cleanup);
 	}
 
 	// Kilobytes the heap has left on the DS, and -1 where nothing counts them.
