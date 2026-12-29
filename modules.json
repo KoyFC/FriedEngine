@@ -82,7 +82,8 @@
       "none": {
         "platforms": "all",
         "label": "Off",
-        "off": true
+        "off": true,
+        "dropAssets": "\\.(wav|ogg|mp3|flac|opus|mod|xm|s3m|it|midi?)$"
       }
     }
   },

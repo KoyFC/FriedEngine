@@ -9,7 +9,7 @@
 
 namespace fried_import
 {
-    // What the modules a project uses on one platform leave out of its assets: the components of a module that is off or of a backend the platform does not use, and the files of a backend that runs on it with less.
+    // What the modules a project uses on one platform leave out of its assets: the components of a module that is off or of a backend the platform does not use, and the files of a module that is off or of a backend that runs on it with less.
     class ModuleFilter
     {
     public:
@@ -19,7 +19,7 @@ namespace fried_import
         // The "module: backend", or the module that is off, a component of this type belongs to when it is left out, or an empty string when it stays.
         std::string leavesOutComponent(const std::string &type) const;
 
-        // The "module: backend" that leaves a file out, or an empty string when it stays. The path is relative to the asset root.
+        // Why a file is left out, as the words that follow "left out 2 files", or an empty string when it stays. The path is relative to the asset root.
         std::string leavesOutAsset(const std::string &relativePath) const;
 
         const std::string &platform() const
@@ -34,6 +34,7 @@ namespace fried_import
             std::set<std::string> m_components;
             bool m_hasAssets = false;
             std::regex m_assets;
+            std::string m_assetsReason;
         };
 
         std::string m_platform;

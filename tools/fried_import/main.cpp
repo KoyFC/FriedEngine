@@ -579,9 +579,9 @@ int main(int argc, char **argv)
         }
     }
 
-    for (const auto &[owner, count] : leftOutAssets)
+    for (const auto &[reason, count] : leftOutAssets)
     {
-        std::cerr << "fried_import: " << input << ": left out " << count << " file" << (count == 1 ? "" : "s") << " that " << owner << " does not use on " << platform << "\n";
+        std::cerr << "fried_import: " << input << ": left out " << count << " file" << (count == 1 ? "" : "s") << " " << reason << "\n";
     }
     if (totals.m_before > 0)
     {

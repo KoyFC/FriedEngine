@@ -99,7 +99,8 @@ namespace fried_import
                 bool isUsed = chosenName != nullptr && chosenName->m_string == backendName;
                 const Value *degraded = backend.find("degraded");
                 bool isDegraded = isUsed && degraded != nullptr && degraded->find(platform) != nullptr;
-                if (isUsed && !isDegraded)
+                bool isOff = isUsed && backend.find("off") != nullptr;
+                if (isUsed && !isDegraded && !isOff)
                 {
                     continue;
                 }
@@ -115,9 +116,10 @@ namespace fried_import
                     }
                 }
                 const Value *assets = backend.find("dropAssets");
-                if (isDegraded && assets != nullptr)
+                if ((isDegraded || isOff) && assets != nullptr)
                 {
                     rule.m_hasAssets = true;
+                    rule.m_assetsReason = isOff ? "of " + moduleName + ", which is off" : "that " + rule.m_label + " does not use on " + platform;
                     rule.m_assets = std::regex(assets->m_string, std::regex::icase | std::regex::ECMAScript);
                 }
                 if (!rule.m_components.empty() || rule.m_hasAssets)
@@ -147,7 +149,7 @@ namespace fried_import
         {
             if (rule.m_hasAssets && std::regex_search(relativePath, rule.m_assets))
             {
-                return rule.m_label;
+                return rule.m_assetsReason;
             }
         }
         return std::string();
