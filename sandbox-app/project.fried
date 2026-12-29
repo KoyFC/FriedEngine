@@ -4,6 +4,7 @@ platforms:
   3ds: {}
   nds: {}
   pc: {}
+type: app
 version: "01.00"
 window:
   title: Fried Engine app
