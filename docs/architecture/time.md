@@ -15,3 +15,29 @@ Audio is not scaled: `Sound` and `Music` play on the native mixer in real time.
 `Time.hostScale` is a second factor, on top of `timeScale`, that belongs to whoever runs the game and not to the game: the editor's speed control sets it, so a game that sets `timeScale` for its own slow motion does not undo what the person watching it chose.
 
 `Application.isSuspended` is a debugger's pause and not a game's: while it is set the loop still reads events, draws and calls the update it was given, but no component updates and no fixed step runs, and the game's clock stands still while the real one goes on. `Application.stepFrame()` lets one frame through, in which the game's time moves by one fixed step and exactly one fixed step runs. The editor's Pause and Next Frame buttons use them.
+
+## Drawing only when needed
+
+A program whose screen changes only when its user does something, such as a tool or a menu, can set `Application.redrawOnDemand` and leave the screen alone the rest of the time. It is off by default. `sandbox-app/` turns it on.
+
+Every turn of the loop still reads events, runs the fixed steps and calls the `update` given to `run` and the layers' updates. After them it draws only if one of these holds:
+
+- it is the first frame;
+- an input event arrived in this turn;
+- a window was resized, gained or lost the focus, or was uncovered, shown or brought back;
+- a renderer was created, or `SceneManager` loaded or unloaded a scene;
+- `Application.requestRedraw()` was called.
+
+A turn that draws does all of it, clearing included, and a turn that does not leaves the frame on the screen as it is.
+
+Anything else that changes the picture has to say so with `requestRedraw()`. A timer is the usual case, and so is a key, a button or a stick that is held: it sends an event when it goes down and when it comes up, not while it stays there. So are a layer pushed or an autoload added while the game runs, and whatever a scene moves by itself.
+
+A request made in an update is drawn in that same turn. A request made while drawing is drawn in the next one, which is how an animation keeps itself going: its `draw` requests the next frame for as long as it moves.
+
+Draw from `draw`, never from an update. In this mode the screen is cleared after the updates, so what one of them draws straight on a renderer is cleared away before it is ever shown, and what one submits to `DrawQueue` in a turn that draws nothing is dropped.
+
+A turn that draws nothing waits for no vsync, so it sleeps instead, holding the loop to `targetFps` turns a second, or to 60 when `targetFps` is 0. On the web every turn waits for the browser's next animation frame instead.
+
+The 3DS, the Vita and the Switch do not report through SDL that a game has come back from the system's menu or from sleep, so nothing is drawn then until an input event or a request.
+
+The editor's player reads every frame back and ignores the mode.
