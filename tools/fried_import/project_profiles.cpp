@@ -1,9 +1,12 @@
 #include "project_profiles.h"
 
+#include "yaml.h"
+
 #include <algorithm>
 #include <array>
 #include <map>
 #include <string_view>
+#include <vector>
 
 namespace fried_import
 {
@@ -98,6 +101,66 @@ namespace fried_import
                     return false;
                 }
                 (*choices)[name] = backend.m_string;
+            }
+            return true;
+        }
+
+        void addInDependencyOrder(const std::string &name, const Value &manifest, std::vector<std::string> *ordered)
+        {
+            if (std::find(ordered->begin(), ordered->end(), name) != ordered->end())
+            {
+                return;
+            }
+            const Value *required = manifest.find(name)->find("requires");
+            if (required != nullptr)
+            {
+                addInDependencyOrder(required->m_string, manifest, ordered);
+            }
+            ordered->push_back(name);
+        }
+
+        bool readType(const Value &project, bool *isApp, std::string *error)
+        {
+            const Value *type = project.find("type");
+            *isApp = false;
+            if (type == nullptr)
+            {
+                return true;
+            }
+            bool isText = type->m_kind == Value::Kind::String;
+            if (isText && (type->m_string == "game" || type->m_string == "app"))
+            {
+                *isApp = type->m_string == "app";
+                return true;
+            }
+            *error = "project.fried gives \"type\" the value \"" + (isText ? type->m_string : toJson(*type)) + "\", which is not one of: game, app.";
+            return false;
+        }
+
+        // What each module is for the project as a whole, which is "none" for one that is off: that is the same on every platform.
+        bool chooseForProject(const Value &manifest, const std::vector<std::string> &moduleNames, const std::map<std::string, std::string> &shared, bool isApp,
+                              std::map<std::string, std::string> *choices, std::string *error)
+        {
+            for (const std::string &moduleName : moduleNames)
+            {
+                const Value &module = *manifest.find(moduleName);
+                auto explicitChoice = shared.find(moduleName);
+                bool isExplicit = explicitChoice != shared.end();
+                std::string backendName = isExplicit                                                ? explicitChoice->second
+                                          : isApp && module.find("backends")->find("none") != nullptr ? "none"
+                                                                                                    : module.find("default")->m_string;
+                const Value *required = module.find("requires");
+                if (required != nullptr && (*choices)[required->m_string] == "none")
+                {
+                    if (isExplicit && backendName != "none")
+                    {
+                        *error = "project.fried: " + moduleName + ": " + backendName + " needs " + required->m_string + ", which is off. Turn " + required->m_string +
+                                 " on, or set \"modules." + moduleName + "\" to none.";
+                        return false;
+                    }
+                    backendName = "none";
+                }
+                (*choices)[moduleName] = backendName;
             }
             return true;
         }
@@ -210,6 +273,18 @@ namespace fried_import
             return false;
         }
 
+        std::vector<std::string> moduleNames;
+        for (const auto &entry : manifest.m_object)
+        {
+            addInDependencyOrder(entry.first, manifest, &moduleNames);
+        }
+        bool isApp = false;
+        std::map<std::string, std::string> wholeProject;
+        if (!readType(*project, &isApp, error) || !chooseForProject(manifest, moduleNames, shared, isApp, &wholeProject, error))
+        {
+            return false;
+        }
+
         Value &profiles = project->m_object["platforms"];
         for (auto &[platform, profile] : profiles.m_object)
         {
@@ -221,28 +296,35 @@ namespace fried_import
 
             Value resolved;
             resolved.m_kind = Value::Kind::Object;
-            for (const auto &[moduleName, module] : manifest.m_object)
+            for (const std::string &moduleName : moduleNames)
             {
-                std::string backendName = module.find("default")->m_string;
+                const Value &module = *manifest.find(moduleName);
+                const std::string place = "platforms." + platform + ".modules";
                 bool isOwn = own.count(moduleName) > 0;
-                if (isOwn)
+                bool isOff = wholeProject[moduleName] == "none";
+                if (isOwn && own[moduleName] == "none")
                 {
-                    backendName = own[moduleName];
+                    *error = "project.fried: " + moduleName + ": none is for the whole project. Move it from \"" + place + "\" to \"modules\".";
+                    return false;
                 }
-                else if (shared.count(moduleName) > 0)
+                if (isOwn && isOff)
                 {
-                    backendName = shared[moduleName];
+                    *error = "project.fried: " + moduleName + " is off for the whole project. Turn it on in \"modules\" before choosing its backend in \"" + place + "\".";
+                    return false;
                 }
 
+                const std::string fallback = module.find("default")->m_string;
+                std::string backendName = isOff                        ? "none"
+                                          : isOwn                      ? own[moduleName]
+                                          : shared.count(moduleName) > 0 ? shared[moduleName]
+                                                                       : fallback;
                 if (!isOwn && !runsOn(*module.find("backends")->find(backendName), platform))
                 {
-                    backendName = module.find("default")->m_string;
+                    backendName = fallback;
                 }
-                const Value &backend = *module.find("backends")->find(backendName);
-                if (!runsOn(backend, platform))
+                if (!runsOn(*module.find("backends")->find(backendName), platform))
                 {
-                    std::string fallback = module.find("default")->m_string;
-                    *error = "project.fried: " + moduleName + ": " + backendName + " does not run on " + platform + ". Set \"platforms." + platform + ".modules." + moduleName + "\" to " + fallback + ".";
+                    *error = "project.fried: " + moduleName + ": " + backendName + " does not run on " + platform + ". Set \"" + place + "." + moduleName + "\" to " + fallback + ".";
                     return false;
                 }
                 Value name;

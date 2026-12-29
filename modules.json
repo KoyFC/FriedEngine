@@ -1,9 +1,32 @@
 {
+  "scenes": {
+    "label": "Scenes",
+    "description": "Screens made of objects, with menus, images and 3D models.",
+    "default": "native",
+    "packages": ["fried.scene", "fried.ui", "fried.resources", "fried.graphics3d"],
+    "backends": {
+      "native": {
+        "platforms": "all",
+        "label": "Built-in"
+      },
+      "none": {
+        "platforms": "all",
+        "label": "Off",
+        "off": true
+      }
+    }
+  },
   "physics2d": {
+    "label": "2D physics",
+    "description": "Bodies, colliders and raycasts for 2D scenes.",
     "default": "kinematic",
+    "requires": "scenes",
+    "packages": ["fried.physics2d"],
+    "components": ["Body2D", "Collider2D"],
     "backends": {
       "kinematic": {
         "platforms": "all",
+        "label": "Built-in",
         "unsupportedFields": {
           "Body2D": [
             "angularVelocity",
@@ -32,27 +55,48 @@
           "Box2DWorld",
           "Box2DNative"
         ],
-        "native": "box2d"
+        "native": "box2d",
+        "label": "Box2D"
+      },
+      "none": {
+        "platforms": "all",
+        "label": "Off",
+        "off": true
       }
     }
   },
   "audio": {
+    "label": "Sound",
+    "description": "Effects and music.",
     "default": "native",
+    "packages": ["fried.audio"],
     "backends": {
       "native": {
         "platforms": "all",
+        "label": "Built-in",
         "degraded": {
           "cg50": "The fx-CG50 has no audio output: sounds and music play silently and audio files are left out."
         },
         "dropAssets": "\\.(wav|ogg|mp3|flac|opus|mod|xm|s3m|it|midi?)$"
+      },
+      "none": {
+        "platforms": "all",
+        "label": "Off",
+        "off": true
       }
     }
   },
   "physics3d": {
+    "label": "3D physics",
+    "description": "Rigid bodies and colliders for 3D scenes.",
     "default": "kinematic",
+    "requires": "scenes",
+    "packages": ["fried.physics3d"],
+    "components": ["Body3D", "Collider3D"],
     "backends": {
       "kinematic": {
         "platforms": "all",
+        "label": "Built-in",
         "unsupportedFields": {
           "Body3D": [
             "angularVelocityX",
@@ -82,7 +126,13 @@
           "JoltWorld",
           "JoltNative"
         ],
-        "native": "jolt"
+        "native": "jolt",
+        "label": "Jolt"
+      },
+      "none": {
+        "platforms": "all",
+        "label": "Off",
+        "off": true
       }
     }
   }

@@ -11,6 +11,7 @@ class Modules {
 	static final platforms = ["pc", "vita", "switch", "3ds", "nds", "cg50", "web", "android"];
 	static var manifestData:Dynamic;
 	static var resolvedData:Map<String, Map<String, String>>;
+	static var projectData:Map<String, String>;
 	static var isChecking:Bool = false;
 
 	static function manifest():Dynamic {
@@ -26,8 +27,40 @@ class Modules {
 		return manifestData;
 	}
 
+	static function moduleData(module:String):Dynamic {
+		return Reflect.field(manifest(), module);
+	}
+
 	static function backendsOf(module:String):Dynamic {
-		return Reflect.field(Reflect.field(manifest(), module), "backends");
+		return Reflect.field(moduleData(module), "backends");
+	}
+
+	static function sorted(names:Array<String>):Array<String> {
+		names.sort(Reflect.compare);
+		return names;
+	}
+
+	// Every module after the one it requires, the order fried_import resolves them in too.
+	static function moduleNames():Array<String> {
+		var ordered:Array<String> = [];
+		function add(module:String) {
+			if (ordered.indexOf(module) >= 0) {
+				return;
+			}
+			var required:Null<String> = Reflect.field(moduleData(module), "requires");
+			if (required != null) {
+				add(required);
+			}
+			ordered.push(module);
+		}
+		for (module in sorted(Reflect.fields(manifest()))) {
+			add(module);
+		}
+		return ordered;
+	}
+
+	static function isMap(value:Dynamic):Bool {
+		return Reflect.isObject(value) && !Std.isOfType(value, Array) && !Std.isOfType(value, String);
 	}
 
 	static function runsOn(backend:Dynamic, platform:String):Bool {
@@ -41,15 +74,21 @@ class Modules {
 		if (modules == null) {
 			return choices;
 		}
-		for (module in Reflect.fields(modules)) {
+		if (!isMap(modules)) {
+			Context.error('project.fried gives "$place" as something other than a map of module names to backends.', Context.currentPos());
+		}
+		for (module in sorted(Reflect.fields(modules))) {
 			if (!Reflect.hasField(manifest(), module)) {
-				Context.error('project.fried gives "$place" the module "$module", which is not one of: ${Reflect.fields(manifest()).join(", ")}.', Context.currentPos());
+				Context.error('project.fried gives "$place" the module "$module", which is not one of: ${sorted(Reflect.fields(manifest())).join(", ")}.', Context.currentPos());
 			}
 			var name:Dynamic = Reflect.field(modules, module);
+			if (!Std.isOfType(name, String)) {
+				Context.error('project.fried gives "$place.$module" as something other than a backend name.', Context.currentPos());
+			}
 			var backends = backendsOf(module);
-			var backend:Dynamic = Std.isOfType(name, String) ? Reflect.field(backends, name) : null;
+			var backend:Dynamic = Reflect.field(backends, name);
 			if (backend == null) {
-				Context.error('project.fried gives "$place.$module" the backend "$name", which is not one of: ${Reflect.fields(backends).join(", ")}.', Context.currentPos());
+				Context.error('project.fried gives "$place.$module" the backend "$name", which is not one of: ${sorted(Reflect.fields(backends)).join(", ")}.', Context.currentPos());
 			}
 			if (Reflect.field(backend, "planned") == true) {
 				Context.error('project.fried gives "$place.$module" the backend "$name", which is planned and cannot be chosen yet.', Context.currentPos());
@@ -71,36 +110,91 @@ class Modules {
 		return platforms.copy();
 	}
 
-	// The backend of every module on each platform the project declares: the platform's own choice, else the project's, else the module's default.
+	static function isAppProject(project:Dynamic):Bool {
+		if (!Reflect.hasField(project, "type")) {
+			return false;
+		}
+		var type:Dynamic = Reflect.field(project, "type");
+		if (type != "game" && type != "app") {
+			var text = Std.isOfType(type, String) ? (type : String) : haxe.Json.stringify(type);
+			Context.error('project.fried gives "type" the value "$text", which is not one of: game, app.', Context.currentPos());
+		}
+		return type == "app";
+	}
+
+	// What each module is for the project as a whole, which is "none" for one that is off: that is the same on every platform.
+	static function projectChoices(project:Dynamic, shared:Map<String, String>):Map<String, String> {
+		var isApp = isAppProject(project);
+		var choices = new Map<String, String>();
+		for (module in moduleNames()) {
+			var name:String = shared.exists(module) ? shared.get(module) : isApp && Reflect.hasField(backendsOf(module), "none") ? "none" : Reflect.field(moduleData(module),
+				"default");
+			var required:Null<String> = Reflect.field(moduleData(module), "requires");
+			if (required != null && choices.get(required) == "none") {
+				if (shared.exists(module) && name != "none") {
+					Context.error('project.fried: $module: $name needs $required, which is off. Turn $required on, or set "modules.$module" to none.', Context.currentPos());
+				}
+				name = "none";
+			}
+			choices.set(module, name);
+		}
+		return choices;
+	}
+
+	// The backend of every module on each platform the project declares: the platform's own choice, else the project's, else none for an app, else the module's default.
 	public static function resolved():Map<String, Map<String, String>> {
 		if (resolvedData != null) {
 			return resolvedData;
 		}
 		resolvedData = new Map();
+		projectData = new Map();
 		if (!Project.projectExists()) {
 			return resolvedData;
 		}
 		var project:Dynamic = Project.read();
 		var shared = choicesOf(project, "modules");
+		projectData = projectChoices(project, shared);
 		var profiles:Dynamic = Reflect.field(project, "platforms");
-		var isMap = Reflect.isObject(profiles) && !Std.isOfType(profiles, Array) && !Std.isOfType(profiles, String);
-		for (platform in declaredPlatforms(project)) {
-			var own = isMap ? choicesOf(Reflect.field(profiles, platform), 'platforms.$platform.modules') : new Map<String, String>();
+		for (platform in sorted(declaredPlatforms(project))) {
+			var own = isMap(profiles) ? choicesOf(Reflect.field(profiles, platform), 'platforms.$platform.modules') : new Map<String, String>();
 			var chosen = new Map<String, String>();
-			for (module in Reflect.fields(manifest())) {
-				var name = own.exists(module) ? own.get(module) : shared.exists(module) ? shared.get(module) : Reflect.field(Reflect.field(manifest(), module), "default");
+			for (module in moduleNames()) {
+				var place = 'platforms.$platform.modules';
+				if (own.get(module) == "none") {
+					Context.error('project.fried: $module: none is for the whole project. Move it from "$place" to "modules".', Context.currentPos());
+				}
+				if (projectData.get(module) == "none") {
+					if (own.exists(module)) {
+						Context.error('project.fried: $module is off for the whole project. Turn it on in "modules" before choosing its backend in "$place".', Context.currentPos());
+					}
+					chosen.set(module, "none");
+					continue;
+				}
+				var fallback:String = Reflect.field(moduleData(module), "default");
+				var name = own.exists(module) ? own.get(module) : shared.exists(module) ? shared.get(module) : fallback;
 				if (!own.exists(module) && !runsOn(Reflect.field(backendsOf(module), name), platform)) {
-					name = Reflect.field(Reflect.field(manifest(), module), "default");
+					name = fallback;
 				}
 				if (!runsOn(Reflect.field(backendsOf(module), name), platform)) {
-					var fallback = Reflect.field(Reflect.field(manifest(), module), "default");
-					Context.error('project.fried: $module: $name does not run on $platform. Set "platforms.$platform.modules.$module" to $fallback.', Context.currentPos());
+					Context.error('project.fried: $module: $name does not run on $platform. Set "$place.$module" to $fallback.', Context.currentPos());
 				}
 				chosen.set(module, name);
 			}
 			resolvedData.set(platform, chosen);
 		}
 		return resolvedData;
+	}
+
+	// Whether project.fried turns the module off, whatever the platform. The API docs document every module.
+	public static function isOff(module:String):Bool {
+		resolved();
+		return !Context.defined("doc-gen") && projectData.get(module) == "none";
+	}
+
+	// The components that only exist while their module is on.
+	static function componentsOf(module:String):Array<String> {
+		var names:Dynamic = Reflect.field(moduleData(module), "components");
+		return Std.isOfType(names, Array) ? names : [];
 	}
 
 	// The module and backend a component belongs to, if it belongs to one.
