@@ -156,6 +156,7 @@ if(FRIED_CG50)
         native/graphics/font_software.cpp
         native/graphics/pixel_font_gint.cpp
         native/graphics/mesh_none.cpp
+        native/audio/device_gint.cpp
         native/audio/sound_gint.cpp
         native/audio/music_gint.cpp
         native/scene/tilemap.cpp
@@ -188,6 +189,7 @@ elseif(NINTENDO_DS)
         native/graphics/font_software.cpp
         native/graphics/pixel_font_nds.cpp
         native/graphics/mesh_nds.cpp
+        native/audio/device_nds.cpp
         native/audio/sound_nds.cpp
         native/audio/music_nds.cpp
         native/audio/wave_nds.cpp
@@ -212,6 +214,7 @@ else()
         native/graphics/texture_${_fried_graphics_backend}.cpp
         native/graphics/font.cpp
         native/graphics/mesh_${_fried_mesh_backend}.cpp
+        native/audio/device.cpp
         native/audio/sound.cpp
         native/audio/music.cpp
         native/scene/tilemap.cpp

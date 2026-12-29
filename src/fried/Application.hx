@@ -41,23 +41,13 @@ class Application {
 		if (ApplicationNative.init() != 0) {
 			throw NativeError.describe("Failed to initialize SDL");
 		}
-		openAudio();
+		fried.audio.AudioDevice.open();
 		platformName = ApplicationNative.platformName();
 		Filesystem.init();
 		UserData.init();
 		Log.openFile();
 		Time.start();
 		isRunning = true;
-	}
-
-	static function openAudio():Void {
-		if (ApplicationNative.openAudioDevice() == 0) {
-			return;
-		}
-		Log.warn(NativeError.describe("No audio device, running without sound"));
-		if (ApplicationNative.openSilentAudio() != 0) {
-			throw NativeError.describe("Failed to initialize audio");
-		}
 	}
 
 	public static function shutdown():Void {
@@ -69,6 +59,7 @@ class Application {
 		for (cleanup in cleanups) {
 			cleanup();
 		}
+		fried.audio.AudioDevice.close();
 		ApplicationNative.shutdown();
 		Filesystem.shutdown();
 		Log.closeFile();
@@ -306,12 +297,6 @@ class Application {
 private extern class ApplicationNative {
 	@:native("fried_application_init")
 	static function init():Int;
-
-	@:native("fried_application_open_audio_device")
-	static function openAudioDevice():Int;
-
-	@:native("fried_application_open_silent_audio")
-	static function openSilentAudio():Int;
 
 	@:native("fried_application_shutdown")
 	static function shutdown():Void;

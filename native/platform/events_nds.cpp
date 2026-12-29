@@ -23,6 +23,7 @@ namespace
 
     std::vector<InputEvent> s_inputEvents;
     int s_currentInputEvent = -1;
+    void (*s_audioUpdate)() = nullptr;
 
     const InputEvent *currentInputEvent()
     {
@@ -45,12 +46,19 @@ namespace
     }
 }
 
+void fried_events_set_audio_update(void (*update)())
+{
+    s_audioUpdate = update;
+}
+
 int fried_events_pump()
 {
     s_inputEvents.clear();
     s_currentInputEvent = -1;
-    fried_sound_update();
-    fried_music_update();
+    if (s_audioUpdate)
+    {
+        s_audioUpdate();
+    }
     fried_gamepad_poll(queueButton);
     fried_touch_poll(queueTouch);
     return 0;

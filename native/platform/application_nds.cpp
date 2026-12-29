@@ -1,7 +1,6 @@
 #include "platform/application.h"
 
 #include "last_error.h"
-#include "audio/audio_nds.h"
 #include "platform/console_nds.h"
 
 #include <nds.h>
@@ -100,21 +99,6 @@ int fried_application_init()
     std::set_terminate(onTerminate);
     fried_console_start();
     std::atexit(waitForButtonBeforePowerOff);
-    return 0;
-}
-
-// The ARM7 drives the sound hardware, and the ARM9 asks it to through calico.
-int fried_application_open_audio_device()
-{
-    soundInit();
-    soundPowerOn();
-    fried_sound_init();
-    return 0;
-}
-
-int fried_application_open_silent_audio()
-{
-    fried_sound_init();
     return 0;
 }
 

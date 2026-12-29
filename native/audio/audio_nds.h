@@ -33,3 +33,6 @@ void fried_sound_init();
 // has played them all, and reads the music ahead of where it plays.
 void fried_sound_update();
 void fried_music_update();
+
+// Sets what fried_events_pump() runs each frame for the audio, so a program with audio off links none of it.
+void fried_events_set_audio_update(void (*update)());
