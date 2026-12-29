@@ -11,7 +11,7 @@ A module is a feature that does not work the same on every platform, or that a p
 
 A module has a `default` backend and `backends`, and for a person a `label` and a `description`. It may name the module it `requires`, the Haxe `packages` that are only for it and the `components` that exist only while it is on. A backend has a `label`, and `off` marks `none`.
 
-A backend names the Haxe `classes` that implement it, a `native` part when it has one, and optionally the `components` only it has, `unsupportedFields`, `degraded` text for a platform where it only works as a stub, `dropAssets` for files that are left out there, and `planned`.
+A backend names the Haxe `classes` that implement it, a `native` part when it has one, and optionally the `components` only it has, `unsupportedFields`, `degraded` text for a platform where it only works as a stub, `dropAssets` for files that are left out there (or, on a `none` backend, everywhere), and `planned`.
 
 Backends of the same module share their components when they can: `physics2d` has `Body2D` and `Collider2D` on every platform, and `unsupportedFields` lists, by component, the settings a backend does not use, which the editor greys. A backend with components of its own would have them left out of the scenes of the platforms that do not use it.
 
@@ -40,6 +40,7 @@ For a module that is off:
 - Its `components` are left out of the scenes, with a warning and a count, and out of the Haxe build, even where a scene file names them. The editor's player leaves them out when it plays the game.
 - A solid `Tilemap` draws and has no colliders without `physics2d`.
 - Nothing native of its backends is linked.
+- Without `audio`, `Application.init()` opens no audio device, so SDL_mixer is not linked (SDL's own audio code is part of SDL2 and stays), and `fried_import` leaves the sound and music files out of the built assets.
 - Using one of its `packages` in the game's own code is a compile error where it is used, which names the class, the module and what to set. So is using `fried.Bootstrap`, or having `fried.Entry` as the main, without `scenes`.
 
 The game's own code is every class outside `fried` and the Haxe standard library, so a helper library counts too. It is checked from the references those classes make (their fields, superclasses, interfaces and expressions), not from which classes Haxe types: the check runs before dead code elimination, when the engine's own code still names classes the build will drop.
@@ -50,7 +51,7 @@ Haxe generates one `build/cpp` for every platform, so the code cannot differ per
 
 - Haxe compiles the components of every backend that any declared platform uses. A backend nobody uses is dropped, and using one of its classes in game code is an error that names the module.
 - CMake links the real native part on the platforms that use the backend and a stub on the others, so the binary has no Box2D where it is not used.
-- `fried_import` removes the components only a backend has from the scenes of the platforms that do not use it, and warns with a count. It also leaves out the assets a degraded backend cannot use.
+- `fried_import` removes the components only a backend has from the scenes of the platforms that do not use it, and warns with a count. It also leaves out the assets a degraded backend or a module that is off cannot use.
 - A scene that still holds such a component, when the editor plays it as another platform, skips it with a warning.
 
 ## In the editor

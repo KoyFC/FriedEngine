@@ -18,7 +18,7 @@ Audio is not scaled: `Sound` and `Music` play on the native mixer in real time.
 
 ## Drawing only when needed
 
-A program whose screen changes only when its user does something, such as a tool or a menu, can set `Application.redrawOnDemand` and leave the screen alone the rest of the time. It is off by default. `sandbox-app/` turns it on.
+A program whose screen changes only when its user does something, such as a tool or a menu, can set `Application.redrawOnDemand` and leave the screen alone the rest of the time. It is off by default. [`fried.App.run()`](apps.md) turns it on, so `sandbox-app/` draws this way.
 
 Every turn of the loop still reads events, runs the fixed steps and calls the `update` given to `run` and the layers' updates. After them it draws only if one of these holds:
 

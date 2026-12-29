@@ -66,6 +66,7 @@ nav:
       - architecture/scene-switching.md
       - architecture/scene-files.md
       - architecture/starting-a-game.md
+      - architecture/apps.md
       - architecture/editor-player.md
       - architecture/3d.md
       - architecture/meshes.md

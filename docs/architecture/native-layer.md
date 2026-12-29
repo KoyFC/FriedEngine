@@ -1,6 +1,6 @@
 # SDL2 and the native layer
 
-SDL2 and its three companion libraries (SDL2_image, SDL2_mixer, SDL2_ttf) are initialized together in `native/platform/application.cpp`, so failing to bring one up fails `fried.Application.init()` rather than surfacing later at the first load.
+SDL2 and its three companion libraries (SDL2_image, SDL2_mixer, SDL2_ttf) are initialized by `fried.Application.init()`, so failing to bring one up fails there rather than surfacing later at the first load. The mixer is opened by `native/audio/device.cpp` and the rest by `native/platform/application.cpp`, apart so that a program with the [`audio` module](modules.md) off refers to nothing of the first and the linker leaves SDL_mixer out.
 
 On a console they are found as packages from its SDK. On PC, `cmake/PcDependencies.cmake` downloads pinned release tarballs and builds all four from source, so building for PC needs nothing installed beyond Haxe, CMake and a compiler, and every machine builds against the same versions. That matters more than it looks: on a distribution that ships SDL2 as sdl2-compat, as Fedora does, the installed "SDL2" is SDL3 underneath and does not behave like SDL2. `FRIED_SYSTEM_SDL2` links the installed packages instead. Building from source is all or nothing, because an installed SDL2 next to a companion library built from source would define the same targets twice.
 
