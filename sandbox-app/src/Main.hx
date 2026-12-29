@@ -12,6 +12,7 @@ class Main {
 		var renderer = Application.createRenderer(window, Project.vsync());
 		renderer.drawColor = Color.rgb(24, 24, 32);
 		renderer.pushLayer(new Home());
+		Application.redrawOnDemand = true;
 
 		// The touch screen of a console with two screens only reports to a window on it.
 		var bottomWindow:Null<Window> = null;
