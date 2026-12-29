@@ -27,6 +27,7 @@ All notable changes to Fried Engine are written here, newest version first.
 
 ### Changed
 - A program that makes and registers no scene no longer generates the scene, physics, 3D, resource, UI or audio classes: `Application` reaches scenes and sounds only once one exists.
+- A game with scenes no longer generates the 2D physics classes until a `Body2D` or a `Collider2D` is in it, nor the mesh drawing until a `MeshRenderer` is. `Scene.activeColliders()` moved to the scene's `SceneBodies2D`: `SceneBodies2D.find(scene)`.
 - The sandbox's menu, HUD, controls panel and debug overlay (F3) are `UIDocument`s written in HTML and CSS (`ui/menu.html`, `hud.html`, `hints.html` and `debug.html`) with one flat theme, in place of boxes and labels placed from code.
 - A root `modules` choice that a platform cannot run, such as `box2d` on the DS, makes that platform use the module's default instead of failing the build.
 - The 2D physics classes are in `fried.physics2d` and have a 2D suffix: `Collider2D`, `Body2D` (was `KinematicBody`), `Physics2D` and `RaycastHit2D`. Scenes name the components `Collider2D` and `Body2D`, and `fried_import migrate-scenes` writes them.
