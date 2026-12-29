@@ -254,13 +254,17 @@ class Modules {
 		return Context.defined("fried_editor") || Context.defined("doc-gen") || isUsedAnywhere(module, backend);
 	}
 
-	// A class of a backend that no platform uses has no native code to run on, so a game that names one is refused here and not by the linker.
+	// A class of a backend that no platform uses has no native code to run on, so a game that names one is refused here and not by the linker. So is the game's use of a module that is off.
 	public static function checkGenerated():Void {
 		if (isChecking) {
 			return;
 		}
 		isChecking = true;
+		resolved();
 		Context.onGenerate(function(types) {
+			if (!Context.defined("fried_editor") && !Context.defined("doc-gen")) {
+				ModuleUses.check(types, moduleNames().filter(isOff), manifest());
+			}
 			for (type in types) {
 				switch (type) {
 					case TInst(reference, _):
@@ -278,6 +282,12 @@ class Modules {
 		});
 	}
 	#end
+
+	// Has the build checked for what project.fried leaves out, from a place every program goes through.
+	public static macro function check():Expr {
+		checkGenerated();
+		return macro {};
+	}
 
 	// Whether the build holds the code of a backend: some platform of the project uses it, or the editor, which plays as any of them.
 	public static macro function usesBackend(module:String, backend:String):Expr {

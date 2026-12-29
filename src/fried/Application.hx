@@ -37,6 +37,7 @@ class Application {
 	#end
 
 	public static function init():Void {
+		Modules.check();
 		if (ApplicationNative.init() != 0) {
 			throw NativeError.describe("Failed to initialize SDL");
 		}
