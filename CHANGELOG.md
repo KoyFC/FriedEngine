@@ -10,6 +10,8 @@ All notable changes to Fried Engine are written here, newest version first.
 ## vX.Y.Z
 
 ### Added
+- `fried.App.run()`, the whole `main` of a program without scenes: the window, a layer of its own, a second one for the bottom screen of a 3DS or DS if it gives one, drawing only when needed, and the shutdown. See [Writing an app](https://koyfc.github.io/FriedEngine/architecture/apps/).
+- With the `audio` module off, no audio device is opened, SDL_mixer is not linked and audio files are left out of the built assets.
 - `sandbox-app/`, a program with its own `main` and no scenes, for the PC, the 3DS and the DS.
 - Modules can be turned off with `none` in `project.fried`'s `modules`, and `type: app` turns them all off until the project asks for them. There is a new `scenes` module, which the physics modules require. A module that is off links nothing, its components are left out of the scenes, and using its classes is a compile error that says what to set. See [Turning a module off](https://koyfc.github.io/FriedEngine/architecture/modules/#turning-a-module-off).
 - `Application.redrawOnDemand` and `Application.requestRedraw()`, for a program that draws only when its screen may have changed, as `sandbox-app/` does. See [Drawing only when needed](https://koyfc.github.io/FriedEngine/architecture/time/#drawing-only-when-needed).
