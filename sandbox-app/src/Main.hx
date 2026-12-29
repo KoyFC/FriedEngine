@@ -13,10 +13,20 @@ class Main {
 		renderer.drawColor = Color.rgb(24, 24, 32);
 		renderer.pushLayer(new Home());
 
+		// The touch screen of a console with two screens only reports to a window on it.
+		var bottomWindow:Null<Window> = null;
+		if (Window.maxCount > 1) {
+			bottomWindow = new Window(Project.windowTitle(), 320, 240);
+			Application.createRenderer(bottomWindow, Project.vsync()).drawColor = renderer.drawColor;
+		}
+
 		Application.run(function(delta) {});
 
 		Application.destroyRenderers();
 		window.destroy();
+		if (bottomWindow != null) {
+			bottomWindow.destroy();
+		}
 		Application.shutdown();
 	}
 }
