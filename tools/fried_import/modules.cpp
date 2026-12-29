@@ -82,6 +82,18 @@ namespace fried_import
             {
                 continue;
             }
+            const Value *moduleComponents = module.find("components");
+            const Value *chosenBackend = chosenName == nullptr ? nullptr : backends->find(chosenName->m_string);
+            if (chosenBackend != nullptr && chosenBackend->find("off") != nullptr && moduleComponents != nullptr)
+            {
+                Rule rule;
+                rule.m_label = moduleName;
+                for (const Value &name : moduleComponents->m_array)
+                {
+                    rule.m_components.insert(name.m_string);
+                }
+                m_rules.push_back(std::move(rule));
+            }
             for (const auto &[backendName, backend] : backends->m_object)
             {
                 bool isUsed = chosenName != nullptr && chosenName->m_string == backendName;

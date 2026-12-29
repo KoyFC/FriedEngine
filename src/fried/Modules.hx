@@ -222,8 +222,20 @@ class Modules {
 		return false;
 	}
 
-	// Whether the build leaves out the code of the component's backend (never when generating the API docs, which document every backend), because no platform of the project uses it. Only a backend with a native part of its own is left out: the others are used by the engine itself.
+	// Whether the build does not register the component, because its module is off or no platform of the project uses its backend.
 	public static function isLeftOutOfBuild(component:String):Bool {
+		if (!Context.defined("fried_editor")) {
+			for (module in Reflect.fields(manifest())) {
+				if (componentsOf(module).indexOf(component) >= 0 && isOff(module)) {
+					return true;
+				}
+			}
+		}
+		return isBackendLeftOut(component);
+	}
+
+	// Whether the build leaves out the code of the class's backend (never when generating the API docs, which document every backend), because no platform of the project uses it. Only a backend with a native part of its own is left out: the others are used by the engine itself.
+	static function isBackendLeftOut(component:String):Bool {
 		var owner = ownerOf(component);
 		if (owner == null || Context.defined("fried_editor") || Context.defined("doc-gen") || !Project.projectExists()) {
 			return false;
@@ -253,10 +265,12 @@ class Modules {
 				switch (type) {
 					case TInst(reference, _):
 						var classType = reference.get();
-						if (classType.pack.length > 0 && classType.pack[0] == "fried" && isLeftOutOfBuild(classType.name)) {
+						if (classType.pack.length > 0 && classType.pack[0] == "fried" && isBackendLeftOut(classType.name)) {
 							var owner = ownerOf(classType.name);
-							Context.error('${classType.name} belongs to ${owner.module}: ${owner.backend}, which no platform in project.fried uses. Add it to "modules", or remove its uses.',
-								classType.pos);
+							if (!isOff(owner.module)) {
+								Context.error('${classType.name} belongs to ${owner.module}: ${owner.backend}, which no platform in project.fried uses. Add it to "modules", or remove its uses.',
+									classType.pos);
+							}
 						}
 					default:
 				}
@@ -281,12 +295,26 @@ class Modules {
 		return macro $v{entries};
 	}
 
-	// For each platform the project declares, the components of the backends it does not use there.
+	// The components of the modules that are off, which no platform has, declared or not.
+	public static macro function offComponents():Expr {
+		var names:Array<String> = [];
+		for (module in moduleNames()) {
+			if (isOff(module)) {
+				names = names.concat(componentsOf(module));
+			}
+		}
+		return names.length > 0 ? macro $v{names} : macro ([] : Array<String>);
+	}
+
+	// For each platform the project declares, the components of the backends it does not use there, and of the modules that are off.
 	public static macro function leftOutByPlatform():Expr {
 		var entries = [];
 		for (platform => chosen in resolved()) {
 			var names = [];
 			for (module in Reflect.fields(manifest())) {
+				if (chosen.get(module) == "none") {
+					names = names.concat(componentsOf(module));
+				}
 				var backends = backendsOf(module);
 				for (backend in Reflect.fields(backends)) {
 					var components:Dynamic = Reflect.field(Reflect.field(backends, backend), "components");

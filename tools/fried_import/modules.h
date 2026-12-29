@@ -9,14 +9,14 @@
 
 namespace fried_import
 {
-    // What the modules a project uses on one platform leave out of its assets: the components of a backend the platform does not use, and the files of a backend that runs on it with less.
+    // What the modules a project uses on one platform leave out of its assets: the components of a module that is off or of a backend the platform does not use, and the files of a backend that runs on it with less.
     class ModuleFilter
     {
     public:
         // Reads modules.json and the backend each module has on this platform. Nothing is left out until it has been loaded.
         bool load(const std::string &platform, const std::string &manifestPath, const std::string &activePath, std::string *error);
 
-        // The "module: backend" a component of this type belongs to when it is left out, or an empty string when it stays.
+        // The "module: backend", or the module that is off, a component of this type belongs to when it is left out, or an empty string when it stays.
         std::string leavesOutComponent(const std::string &type) const;
 
         // The "module: backend" that leaves a file out, or an empty string when it stays. The path is relative to the asset root.
@@ -40,6 +40,6 @@ namespace fried_import
         std::vector<Rule> m_rules;
     };
 
-    // Takes out of a scene the components the filter leaves out, in every object and in the overrides of an instance, and counts them by the "module: backend" that left each out.
+    // Takes out of a scene the components the filter leaves out, in every object and in the overrides of an instance, and counts them by what left each out.
     void removeLeftOutComponents(Value *scene, const ModuleFilter &filter, std::map<std::string, int> *counts);
 }

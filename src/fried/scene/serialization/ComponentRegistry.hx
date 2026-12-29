@@ -9,16 +9,18 @@ class ComponentRegistry {
 	static var types:Map<String, ComponentType>;
 	static var ordered:Array<ComponentType>;
 	static var leftOut:Map<String, Map<String, Bool>>;
+	static var off:Map<String, Bool>;
 	static var warned:Map<String, Bool> = new Map();
 	static var gameTypes:Map<String, Bool> = new Map();
 	static var builtinNames:Map<String, Bool> = new Map();
 
-	// Whether the platform the game runs as does not use this component, because the module it belongs to has another backend there. A scene made for the platform has those components taken out already, so this is for the scenes read as they are, which the editor's player runs. What is shown for editing is never left out.
+	// Whether the platform the game runs as does not use this component, because the module it belongs to is off or has another backend there. A scene made for the platform has those components taken out already, so this is for the scenes read as they are, which the editor's player runs. What is shown for editing is never left out.
 	public static function isLeftOut(name:String):Bool {
 		if (PlatformList.isEditing) {
 			return false;
 		}
 		if (leftOut == null) {
+			off = [for (component in Modules.offComponents()) component => true];
 			leftOut = new Map();
 			for (entry in Modules.leftOutByPlatform()) {
 				leftOut.set(entry.platform, [for (component in entry.names) component => true]);
@@ -26,7 +28,7 @@ class ComponentRegistry {
 		}
 		var platform = PlatformList.previewed == "" ? Application.platformName : PlatformList.previewed;
 		var names = leftOut.get(platform);
-		var isLeft = names != null && names.exists(name);
+		var isLeft = off.exists(name) || (names != null && names.exists(name));
 		if (isLeft && !warned.exists(name)) {
 			warned.set(name, true);
 			Log.warn('The component $name is not used on $platform, so scenes load without it.');
