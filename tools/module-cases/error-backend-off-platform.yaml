@@ -1,0 +1,2 @@
+platforms:
+  nds: {modules: {physics2d: box2d}}

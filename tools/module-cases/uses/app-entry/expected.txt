@@ -1,0 +1,1 @@
+project.fried turns scenes off, and fried.Entry, the main of this program, starts scenes. Write your own Main and name it with -main in build.hxml, or set "modules.scenes" to native.

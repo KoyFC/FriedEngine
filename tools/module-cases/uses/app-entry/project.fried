@@ -1,0 +1,6 @@
+name: Case
+organization: Fried Engine
+version: "01.00"
+window:
+  title: Case
+type: app

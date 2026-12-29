@@ -1,0 +1,6 @@
+type: app
+modules:
+  scenes: native
+  physics2d: box2d
+platforms:
+  nds: {}

@@ -1,0 +1,5 @@
+type: app
+modules:
+  audio: native
+platforms:
+  pc: {}

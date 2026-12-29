@@ -1,0 +1,3 @@
+{
+  "pc": {"scenes": "native", "physics2d": "box2d", "physics3d": "none", "audio": "none"}
+}

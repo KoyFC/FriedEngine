@@ -1,0 +1,5 @@
+type: app
+modules:
+  scenes: native
+platforms:
+  pc: {}

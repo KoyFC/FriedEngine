@@ -1,0 +1,5 @@
+Main.hx:3: Component belongs to scenes, which is off in project.fried. Set "modules.scenes" to native, or remove its uses.
+Main.hx:6: Scene belongs to scenes, which is off in project.fried. Set "modules.scenes" to native, or remove its uses.
+Main.hx:12: ShapeType belongs to physics2d, which is off in project.fried. Set "modules.scenes" to native and "modules.physics2d" to kinematic, or remove its uses.
+Main.hx:13: ShapeType belongs to physics2d, which is off in project.fried. Set "modules.scenes" to native and "modules.physics2d" to kinematic, or remove its uses.
+Jukebox.hx:5: Music belongs to audio, which is off in project.fried. Set "modules.audio" to native, or remove its uses.

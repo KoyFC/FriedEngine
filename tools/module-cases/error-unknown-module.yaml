@@ -1,0 +1,4 @@
+modules:
+  video: native
+platforms:
+  pc: {}

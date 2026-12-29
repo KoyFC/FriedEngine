@@ -1,0 +1,8 @@
+name: Case
+organization: Fried Engine
+version: "01.00"
+window:
+  title: Case
+modules:
+  physics2d: none
+  physics3d: none

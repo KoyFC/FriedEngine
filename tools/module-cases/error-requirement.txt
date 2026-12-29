@@ -1,0 +1,1 @@
+project.fried: physics2d: box2d needs scenes, which is off. Turn scenes on, or set "modules.physics2d" to none.

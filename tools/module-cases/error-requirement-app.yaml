@@ -1,0 +1,5 @@
+type: app
+modules:
+  physics3d: jolt
+platforms:
+  pc: {}

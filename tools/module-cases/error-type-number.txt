@@ -1,0 +1,1 @@
+project.fried gives "type" the value "3", which is not one of: game, app.

@@ -1,0 +1,4 @@
+modules:
+  audio: 1
+platforms:
+  pc: {}

@@ -1,0 +1,4 @@
+modules:
+  scenes: none
+platforms:
+  pc: {modules: {physics3d: jolt}}

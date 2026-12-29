@@ -1,0 +1,1 @@
+project.fried: physics2d: box2d does not run on nds. Set "platforms.nds.modules.physics2d" to kinematic.

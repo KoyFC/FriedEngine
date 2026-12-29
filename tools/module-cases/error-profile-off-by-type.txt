@@ -1,0 +1,1 @@
+project.fried: audio is off for the whole project. Turn it on in "modules" before choosing its backend in "platforms.pc.modules".

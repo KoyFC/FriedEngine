@@ -1,0 +1,3 @@
+{
+  "nds": {"scenes": "native", "physics2d": "kinematic", "physics3d": "none", "audio": "none"}
+}

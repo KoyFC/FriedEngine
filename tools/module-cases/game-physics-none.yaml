@@ -1,0 +1,4 @@
+modules:
+  physics2d: none
+platforms:
+  pc: {}

@@ -1,0 +1,1 @@
+Main.hx:3: Bootstrap belongs to scenes, which is off in project.fried. Set "modules.scenes" to native, or remove its uses.

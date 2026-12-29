@@ -1,0 +1,4 @@
+modules:
+  audio: loud
+platforms:
+  pc: {}

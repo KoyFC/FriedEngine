@@ -1,0 +1,1 @@
+project.fried: scenes: none is for the whole project. Move it from "platforms.pc.modules" to "modules".
