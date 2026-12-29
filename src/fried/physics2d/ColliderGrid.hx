@@ -5,7 +5,6 @@ import cpp.NativeArray;
 // The colliders of a scene by the cells of a grid they touch, so a query tests the few colliders near it and not every one. The boxes and the grid live in a ColliderStore, natively; this keeps which collider is at which place in tree order and which ones moved.
 //
 // It is kept up to date as things move and not rebuilt each frame: a collider that moves or changes size queues itself, and a query empties the queue before it looks, so it sees what moved earlier in the same frame. The whole grid is rebuilt only when a node enters or leaves the scene.
-@:allow(fried.scene)
 @:allow(fried.physics2d)
 class ColliderGrid {
 	var store:Int;

@@ -16,11 +16,15 @@ class Physics2D {
 		if (world != null) {
 			return firstFromWorld(world, x, y, 0.0, 0.0, ignore);
 		}
+		var bodies = SceneBodies2D.find(scene);
+		if (bodies == null) {
+			return null;
+		}
 		var pointX = FixedPoint.point(x);
 		var pointY = FixedPoint.point(y);
-		var count = scene.colliderOverlaps(pointX, pointY, pointX + 1, pointY + 1);
-		var indices = scene.colliderGrid.indices;
-		var all = scene.colliders;
+		var count = bodies.colliderOverlaps(pointX, pointY, pointX + 1, pointY + 1);
+		var indices = bodies.colliderGrid.indices;
+		var all = bodies.colliders;
 		var position = 0;
 		while (position < count) {
 			var collider = all[cpp.NativeArray.unsafeGet(indices, position)];
@@ -67,9 +71,13 @@ class Physics2D {
 
 	// The first collider in tree order that is active, is not the one to ignore and has a box that overlaps this one.
 	static function firstOverlapping(scene:Scene, left:Int, top:Int, right:Int, bottom:Int, ignore:Collider2D):Null<Collider2D> {
-		var count = scene.colliderOverlaps(left, top, right, bottom);
-		var indices = scene.colliderGrid.indices;
-		var all = scene.colliders;
+		var bodies = SceneBodies2D.find(scene);
+		if (bodies == null) {
+			return null;
+		}
+		var count = bodies.colliderOverlaps(left, top, right, bottom);
+		var indices = bodies.colliderGrid.indices;
+		var all = bodies.colliders;
 		var position = 0;
 		while (position < count) {
 			var other = all[cpp.NativeArray.unsafeGet(indices, position)];
@@ -106,13 +114,17 @@ class Physics2D {
 			}
 			return results.length;
 		}
+		var bodies = SceneBodies2D.find(scene);
+		if (bodies == null) {
+			return 0;
+		}
 		var boxLeft = FixedPoint.low(x, width, ONE);
 		var boxRight = FixedPoint.high(x, width, ONE);
 		var boxTop = FixedPoint.low(y, height, ONE);
 		var boxBottom = FixedPoint.high(y, height, ONE);
-		var count = scene.colliderOverlaps(boxLeft, boxTop, boxRight, boxBottom);
-		var indices = scene.colliderGrid.indices;
-		var all = scene.colliders;
+		var count = bodies.colliderOverlaps(boxLeft, boxTop, boxRight, boxBottom);
+		var indices = bodies.colliderGrid.indices;
+		var all = bodies.colliders;
 		var position = 0;
 		while (position < count) {
 			var collider = all[cpp.NativeArray.unsafeGet(indices, position)];
@@ -141,6 +153,10 @@ class Physics2D {
 			return found != null && found.collider == ignore ? null : found;
 		}
 
+		var bodies = SceneBodies2D.find(scene);
+		if (bodies == null) {
+			return null;
+		}
 		var unitX = directionX / length;
 		var unitY = directionY / length;
 
@@ -149,7 +165,7 @@ class Physics2D {
 		var nearestNormalX = 0.0;
 		var nearestNormalY = 0.0;
 
-		var list = scene.colliderCandidates(FixedPoint.low(originX, unitX * maxDistance, 1.0) - 1, FixedPoint.low(originY, unitY * maxDistance, 1.0) - 1,
+		var list = bodies.colliderCandidates(FixedPoint.low(originX, unitX * maxDistance, 1.0) - 1, FixedPoint.low(originY, unitY * maxDistance, 1.0) - 1,
 			FixedPoint.high(originX, unitX * maxDistance, 1.0) + 1, FixedPoint.high(originY, unitY * maxDistance, 1.0) + 1);
 		var count = list.length;
 		var cursor = 0;

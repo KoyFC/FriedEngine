@@ -46,6 +46,8 @@ class Body2D extends Component {
 	var lastRotation:Float;
 	var wasOn:Bool;
 
+	var sceneBodies:Null<SceneBodies2D>;
+
 	public function new(velocityX:Single = 0.0, velocityY:Single = 0.0) {
 		super();
 		this.velocityX = velocityX;
@@ -60,9 +62,17 @@ class Body2D extends Component {
 		isBlockedY = false;
 	}
 
-	// Scene keeps a list of the bodies for the fixed step, which a flag in the same word asks for.
+	// SceneBodies2D keeps a list of the bodies for the fixed step, which a flag in the same word asks for.
 	override function hookFlags():Int {
 		return super.hookFlags() | 32;
+	}
+
+	override function sceneEntered():Void {
+		sceneBodies = SceneBodies2D.of(gameObject.scene);
+	}
+
+	override function sceneLeft():Void {
+		sceneBodies = null;
 	}
 
 	override function start():Void {
@@ -129,7 +139,7 @@ class Body2D extends Component {
 		// Everything the box can reach in this step, a unit wider each way for the rounding of the move, asked for once: nothing else moves until the step is over.
 		var moveX = FixedPoint.point(dx);
 		var moveY = FixedPoint.point(dy);
-		var nearby = gameObject.scene.colliderCandidates((moveX < 0 ? collider.boundsLeft + moveX : collider.boundsLeft) - 1,
+		var nearby = sceneBodies.colliderCandidates((moveX < 0 ? collider.boundsLeft + moveX : collider.boundsLeft) - 1,
 			(moveY < 0 ? collider.boundsTop + moveY : collider.boundsTop) - 1, (moveX > 0 ? collider.boundsRight + moveX : collider.boundsRight) + 1,
 			(moveY > 0 ? collider.boundsBottom + moveY : collider.boundsBottom) + 1);
 

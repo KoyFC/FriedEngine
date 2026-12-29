@@ -52,7 +52,7 @@ final class GameObject {
 		component.awake();
 		if (scene != null) {
 			scene.areListsDirty = true;
-			scene.areCollidersDirty = true;
+			scene.treeVersion++;
 			component.sceneEntered();
 			startComponents();
 		}
@@ -64,7 +64,7 @@ final class GameObject {
 			if (scene != null) {
 				component.sceneLeft();
 				scene.areListsDirty = true;
-				scene.areCollidersDirty = true;
+				scene.treeVersion++;
 			}
 			component.isOn = false;
 			component.onDestroy();

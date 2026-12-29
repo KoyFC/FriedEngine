@@ -6,12 +6,13 @@ import fried.graphics.Rect;
 import fried.scene.Renderer2D;
 import fried.scene.Transform2D;
 import fried.scene.TransformStore2D;
+import fried.scene.TransformWatcher;
 
 // An axis aligned box that Physics2D finds. A body is stopped by the solid colliders whose layer its mask names, and a trigger is one that stops nothing and is only reported, so a zone or a shot can notice what it touches. Its position is the box's top left corner, the position of its object, which it follows.
 @:serializable
 @:allow(fried.physics2d)
 @:allow(fried.scene)
-class Collider2D extends Renderer2D {
+class Collider2D extends Renderer2D implements TransformWatcher {
 	public var width(default, set):Single;
 	public var height(default, set):Single;
 
@@ -46,6 +47,8 @@ class Collider2D extends Renderer2D {
 	var world:PhysicsBackend2D;
 	var body:Body2D;
 	var shapeHandle:Int = -1;
+
+	var sceneBodies:Null<SceneBodies2D>;
 
 	static var boundsValues:Array<Int> = [0, 0, 0, 0];
 
@@ -91,14 +94,14 @@ class Collider2D extends Renderer2D {
 		isQueued = false;
 	}
 
-	// It draws, for the debug outline, and Scene keeps a list of colliders for Physics2D, which a flag in the same word asks for.
+	// It draws, for the debug outline, and SceneBodies2D keeps a list of colliders for Physics2D, which a flag in the same word asks for.
 	override function hookFlags():Int {
 		return super.hookFlags() | 2 | 8;
 	}
 
 	override function awake():Void {
 		place = need(Transform2D);
-		place.collider = this;
+		place.watcher = this;
 	}
 
 	override function start():Void {
@@ -108,15 +111,23 @@ class Collider2D extends Renderer2D {
 		}
 	}
 
-	function moved():Void {
+	override function sceneEntered():Void {
+		sceneBodies = SceneBodies2D.of(gameObject.scene);
+	}
+
+	override function sceneLeft():Void {
+		sceneBodies = null;
+	}
+
+	@:noCompletion public function moved():Void {
 		boundsDirty = true;
 		exactDirty = true;
 		queueForGrid();
 	}
 
 	function queueForGrid():Void {
-		if (!isQueued && gameObject != null && gameObject.scene != null) {
-			gameObject.scene.colliderMoved(this);
+		if (!isQueued && sceneBodies != null) {
+			sceneBodies.colliderMoved(this);
 		}
 	}
 
@@ -214,8 +225,8 @@ class Collider2D extends Renderer2D {
 			world.removeCollider(this);
 		}
 		debugRect = null;
-		if (place != null && place.collider == this) {
-			place.collider = null;
+		if (place != null && place.watcher == this) {
+			place.watcher = null;
 		}
 	}
 

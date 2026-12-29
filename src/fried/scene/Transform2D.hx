@@ -14,7 +14,7 @@ class Transform2D extends Transform {
 	// The place this transform's transform has in the native store while it is in a scene, and -1 when it is not in one.
 	var slot:Int;
 
-	var collider:Null<fried.physics2d.Collider2D>;
+	var watcher:Null<TransformWatcher>;
 
 	// A transform in a scene whose parent is no CanvasItem or another Node2D, which the store places without Haxe, and that parent when it is a Node2D.
 	var isStored:Bool;
@@ -74,8 +74,8 @@ class Transform2D extends Transform {
 
 	// Stops at a transform whose world values and whose store are both out of date, whose subtree is out of date with it.
 	override function markWorldDirty():Void {
-		if (collider != null) {
-			collider.moved();
+		if (watcher != null) {
+			watcher.moved();
 		}
 		if (slotDirty && worldDirty) {
 			return;

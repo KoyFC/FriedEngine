@@ -3,9 +3,6 @@ package fried.scene;
 import fried.graphics.DrawQueue;
 import fried.graphics.Renderer;
 import fried.input.InputEvent;
-import fried.physics2d.Collider2D;
-import fried.physics2d.ColliderGrid;
-import fried.physics2d.Body2D;
 import haxe.ds.ArraySort;
 
 // What a Canvas holds for the frame: the drawing and input hooks of its subtree.
@@ -64,8 +61,10 @@ class Scene {
 	var byId:Map<String, GameObject>;
 	var updateList:Array<Component>;
 	var fixedUpdateList:Array<Component>;
-	var bodyList:Array<Body2D>;
 	var steppers:Array<SceneStepper>;
+
+	// The one addFirstStepper was given, kept so that asking for it does not search the steppers.
+	var firstStepper:Null<SceneStepper>;
 	var drawList:Array<Component>;
 	var meshList:Array<Component>;
 	var lightList:Array<Component>;
@@ -76,13 +75,10 @@ class Scene {
 	var eventTree:Array<Component>;
 	var eventList:Array<Component>;
 	var canvasBuckets:Array<CanvasBucket>;
-	@:allow(fried.physics2d)
-	var colliders:Array<Collider2D>;
-
-	@:allow(fried.physics2d)
-	var colliderGrid:ColliderGrid;
 	var areListsDirty:Bool;
-	var areCollidersDirty:Bool;
+
+	// Goes up whenever an object or a component enters or leaves the tree, for what keeps a list of its own to fill it again.
+	var treeVersion:Int;
 
 	public function new(name:String = "Scene") {
 		SceneHost.install();
@@ -95,18 +91,15 @@ class Scene {
 		byId = new Map();
 		updateList = [];
 		fixedUpdateList = [];
-		bodyList = [];
 		drawList = [];
 		meshList = [];
 		lightList = [];
 		eventTree = [];
 		eventList = [];
 		canvasBuckets = [];
-		colliders = [];
-		colliderGrid = new ColliderGrid();
 		steppers = [];
 		areListsDirty = false;
-		areCollidersDirty = false;
+		treeVersion = 0;
 		isEventOrderDirty = false;
 		var rootObject = new GameObject("Root");
 		root = rootObject.transform;
@@ -253,7 +246,7 @@ class Scene {
 		}
 		objectCount++;
 		areListsDirty = true;
-		areCollidersDirty = true;
+		treeVersion++;
 	}
 
 	@:allow(fried.scene.GameObject)
@@ -263,13 +256,12 @@ class Scene {
 		}
 		objectCount--;
 		areListsDirty = true;
-		areCollidersDirty = true;
+		treeVersion++;
 	}
 
 	function rebuildLists():Void {
 		updateList.resize(0);
 		fixedUpdateList.resize(0);
-		bodyList.resize(0);
 		drawList.resize(0);
 		meshList.resize(0);
 		lightList.resize(0);
@@ -306,9 +298,6 @@ class Scene {
 			if ((flags & Component.FIXED_UPDATE) != 0) {
 				fixedUpdateList.push(component);
 			}
-			if ((flags & Component.BODY) != 0) {
-				bodyList.push(cast component);
-			}
 			if ((flags & Component.MESH) != 0) {
 				meshList.push(component);
 			}
@@ -318,53 +307,6 @@ class Scene {
 		}
 		for (child in node.children) {
 			collect(child, bucket);
-		}
-	}
-
-	function collectColliders(node:Transform):Void {
-		for (component in node.gameObject.components) {
-			if ((component.hooks & Component.COLLIDER) != 0) {
-				colliders.push(cast component);
-			}
-		}
-		for (child in node.children) {
-			collectColliders(child);
-		}
-	}
-
-	// Every collider of the scene, in tree order, for Physics2D to test. Whether each is active is for the caller. It is kept apart from the lists of the frame, which are never rebuilt while a phase is running, as a node asking Physics2D a question in its update is common.
-	public function activeColliders():Array<Collider2D> {
-		if (areCollidersDirty) {
-			colliders.resize(0);
-			collectColliders(root);
-			colliderGrid.rebuild(colliders);
-			areCollidersDirty = false;
-		}
-		return colliders;
-	}
-
-	// The colliders that may touch a box, in the units of a collider's box and in no order, each once. A collider that moved or changed size earlier in the frame is where it is now.
-	@:allow(fried.physics2d)
-	function colliderCandidates(left:Int, top:Int, right:Int, bottom:Int):Array<Collider2D> {
-		if (areCollidersDirty) {
-			activeColliders();
-		}
-		return colliderGrid.collect(left, top, right, bottom);
-	}
-
-	// How many colliders have a box that overlaps this one, ascending in tree order and with no regard to whether they are active, written to the grid's indices, which index colliders. A collider that moved or changed size earlier in the frame is where it is now.
-	@:allow(fried.physics2d)
-	function colliderOverlaps(left:Int, top:Int, right:Int, bottom:Int):Int {
-		if (areCollidersDirty) {
-			activeColliders();
-		}
-		return colliderGrid.overlapping(left, top, right, bottom);
-	}
-
-	@:allow(fried.physics2d)
-	function colliderMoved(collider:Collider2D):Void {
-		if (!areCollidersDirty) {
-			colliderGrid.queue(collider);
 		}
 	}
 
@@ -398,12 +340,25 @@ class Scene {
 			}
 			index++;
 		}
-		simulate(delta);
+		// The place of each is looked up again after it steps, since one that runs first may be added while stepping.
+		var next = 0;
+		while (next < steppers.length) {
+			var stepper = steppers[next];
+			stepper.step(delta);
+			next = steppers.indexOf(stepper) + 1;
+		}
 	}
 
 	// Adds what a module steps with the scene, such as the world of a physics backend.
 	public function addStepper(stepper:SceneStepper):Void {
 		steppers.push(stepper);
+	}
+
+	// Adds one that steps before the ones the scene already has.
+	@:allow(fried.physics2d.SceneBodies2D)
+	function addFirstStepper(stepper:SceneStepper):Void {
+		firstStepper = stepper;
+		steppers.unshift(stepper);
 	}
 
 	public function findStepper<T:SceneStepper>(type:Class<T>):Null<T> {
@@ -414,26 +369,6 @@ class Scene {
 			}
 		}
 		return null;
-	}
-
-	// Moves every body by its velocity once the fixed updates have set them. A body that is switched off does not move, and one that moved earlier is an obstacle to the ones after it.
-	function simulate(delta:Float):Void {
-		if (areListsDirty) {
-			rebuildLists();
-		}
-		var list = bodyList;
-		var count = list.length;
-		var index = 0;
-		while (index < count) {
-			var body = list[index];
-			if (body.isOn) {
-				body.step(delta);
-			}
-			index++;
-		}
-		for (stepper in steppers) {
-			stepper.step(delta);
-		}
 	}
 
 	public function draw(renderer:Renderer, screen:Screen = Screen.Top):Void {
@@ -570,11 +505,11 @@ class Scene {
 		camera = null;
 		view3D = null;
 		bottomCamera = null;
-		colliderGrid.dispose();
 		for (stepper in steppers) {
 			stepper.dispose();
 		}
 		steppers.resize(0);
+		firstStepper = null;
 	}
 
 	static function byCanvasLayer(first:CanvasBucket, second:CanvasBucket):Int {
