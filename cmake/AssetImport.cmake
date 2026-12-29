@@ -90,6 +90,8 @@ function(fried_import_assets target_name platform engine_assets game_assets)
 
     foreach(_root engine game)
         set(_source ${${_root}_assets})
+        # The tool only makes the folder when it writes a file, and the copy of it expects one even from an empty root.
+        file(MAKE_DIRECTORY ${_imported}/${_root})
         execute_process(
             COMMAND ${_tool} --platform ${platform} --in ${_source} --out ${_imported}/${_root} --modules ${CMAKE_BINARY_DIR}/modules.json --modules-manifest ${FRIED_MODULES_MANIFEST}
             RESULT_VARIABLE _imported_ok

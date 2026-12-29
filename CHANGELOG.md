@@ -33,6 +33,7 @@ All notable changes to Fried Engine are written here, newest version first.
 - The fx-CG50 audio warning now comes from the `audio` module.
 
 ### Fixed
+- A project with an empty `assets/` folder, or with none, no longer fails to build after linking.
 - The asset import tool is configured once per build tree instead of at every configure, so a reconfigure of a project or of its editor player takes a fraction of a second.
 - The editor player of a project that no platform uses Box2D in failed to link; it now links every backend, as the editor plays as any platform.
 - The editor player's build no longer warns that the precompiled header is not used.
