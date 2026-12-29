@@ -14,7 +14,9 @@ class ModuleCasesTest {
 
 	static function main() {
 		var temporary = Sys.getEnv("TMPDIR");
-		work = haxe.io.Path.join([temporary == null ? "/tmp" : temporary, "fried-module-cases"]);
+		// CMake's cache is of one source folder, so each checkout needs a folder of its own.
+		var checkout = haxe.crypto.Md5.encode(Sys.getCwd()).substr(0, 8);
+		work = haxe.io.Path.join([temporary == null ? "/tmp" : temporary, 'fried-module-cases-$checkout']);
 		FileSystem.createDirectory(work);
 		var importer = Sys.getEnv("FRIED_IMPORT");
 		if (importer == null) {
