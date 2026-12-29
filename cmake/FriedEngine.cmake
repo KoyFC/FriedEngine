@@ -311,6 +311,41 @@ if(NOT TARGET fried_engine)
     add_library(fried::engine ALIAS fried_engine)
 endif()
 
+# fried_add_project_native(<target> <project_dir>)
+#
+# Includes the project's native/native.cmake when it has one. See docs/architecture/project-native.md.
+function(fried_add_project_native target_name project_dir)
+    set(_native_file "${project_dir}/native/native.cmake")
+
+    # Only here so that the next build configures again once the file appears or goes.
+    file(GLOB _native_files CONFIGURE_DEPENDS "${_native_file}")
+    if(NOT EXISTS "${_native_file}")
+        return()
+    endif()
+
+    target_include_directories(${target_name} PRIVATE "${project_dir}/native")
+    # hxcpp does not work as C++20, which a library linked to the game may otherwise raise it to.
+    if(MSVC)
+        target_compile_options(${target_name} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/std:c++17>)
+    else()
+        target_compile_options(${target_name} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++17>)
+    endif()
+
+    set(FRIED_GAME_TARGET ${target_name})
+    set(FRIED_PROJECT_DIR "${project_dir}")
+    get_target_property(_engine_sources ${target_name} SOURCES)
+
+    # A directory of its own, so that what native.cmake sets for a whole directory stays out of the engine and the game.
+    add_subdirectory("${FRIED_ENGINE_DIR}/cmake/project_native" "${CMAKE_CURRENT_BINARY_DIR}/fried_native")
+
+    # The editor player's precompiled hxcpp.h is for the generated code, not for sources the project adds to the game.
+    get_target_property(_project_sources ${target_name} SOURCES)
+    list(REMOVE_ITEM _project_sources ${_engine_sources})
+    if(_project_sources)
+        set_source_files_properties(${_project_sources} TARGET_DIRECTORY ${target_name} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    endif()
+endfunction()
+
 # fried_add_game(<target> [PROJECT_DIR <dir>] [GENERATED_DIR <dir>] [EDITOR_PLAYER])
 #
 # Builds the game rooted at the calling directory, in the layout every Fried
@@ -329,6 +364,7 @@ function(fried_add_game target_name)
     if(NOT _game_GENERATED_DIR)
         set(_game_GENERATED_DIR ${_game_PROJECT_DIR}/build/cpp)
     endif()
+    get_filename_component(_project_root "${_game_PROJECT_DIR}" ABSOLUTE)
 
     set(_generated_dir ${_game_GENERATED_DIR})
     set(_project_file ${_game_PROJECT_DIR}/project.fried)
@@ -391,6 +427,7 @@ function(fried_add_game target_name)
         fried_warn_degraded_modules("${_project_json}" ${_platform})
     endif()
     fried_link_profile_modules(${target_name} "${_project_json}" ${_platform} "${_game_EDITOR_PLAYER}")
+    fried_add_project_native(${target_name} "${_project_root}")
 
     # The editor's player reads the assets as they are, which is what the editor shows.
     if(NOT _game_EDITOR_PLAYER)
