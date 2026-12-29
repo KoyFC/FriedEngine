@@ -416,3 +416,7 @@ packaging/*/*/*.pkg.tar.*
 
 # A project's backup of the files the YAML migration rewrote
 .fried/
+
+# Sources of the sandbox that the rules above would hide
+!sandbox/src/debug/
+!sandbox/assets/models/*.obj
