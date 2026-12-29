@@ -10,6 +10,7 @@ All notable changes to Fried Engine are written here, newest version first.
 ## vX.Y.Z
 
 ### Added
+- A `Tilemap` cell can flip its tile: add `Tilemap.FLIP_X`, `FLIP_Y` or both to its number. `Tilemap` also has `spacing` and `margin`, for a tileset with gaps between and around its tiles. See [Tilemaps](https://koyfc.github.io/FriedEngine/architecture/tilemaps/).
 - A project can bring its own C++: `fried_add_game()` includes `native/native.cmake` when the project has one. See [A project's own C++](https://koyfc.github.io/FriedEngine/architecture/project-native/).
 - `fried.App.run()`, the whole `main` of a program without scenes: the window, a layer of its own, a second one for the bottom screen of a 3DS or DS if it gives one, drawing only when needed, and the shutdown. See [Writing an app](https://koyfc.github.io/FriedEngine/architecture/apps/).
 - With the `audio` module off, no audio device is opened, SDL_mixer is not linked and audio files are left out of the built assets.
@@ -31,6 +32,7 @@ All notable changes to Fried Engine are written here, newest version first.
 - The sandbox's player went through the posts on Box2D, because its `Body2D` was on a sibling of its collider and not on its object.
 
 ### Changed
+- The top two bits of a tilemap cell are its flip, so a tileset has at most 16383 tiles, where it had 65535.
 - A program that makes and registers no scene no longer generates the scene, physics, 3D, resource, UI or audio classes: `Application` reaches scenes and sounds only once one exists.
 - A game with scenes no longer generates the 2D physics classes until a `Body2D` or a `Collider2D` is in it, nor the mesh drawing until a `MeshRenderer` is. `Scene.activeColliders()` moved to the scene's `SceneBodies2D`: `SceneBodies2D.find(scene)`.
 - The sandbox's menu, HUD, controls panel and debug overlay (F3) are `UIDocument`s written in HTML and CSS (`ui/menu.html`, `hud.html`, `hints.html` and `debug.html`) with one flat theme, in place of boxes and labels placed from code.
