@@ -13,6 +13,11 @@ class Application {
 
 	public static var targetFps:Int = 60;
 
+	// Draws only the frames that may differ from the one on the screen. The editor's player ignores it. See docs/architecture/time.md.
+	public static var redrawOnDemand:Bool = false;
+
+	static var isRedrawRequested:Bool = true;
+
 	public static var renderers(default, null):Array<Renderer> = [];
 
 	@:allow(fried.scene.SceneHost)
@@ -90,9 +95,14 @@ class Application {
 		isRunning = false;
 	}
 
+	public static function requestRedraw():Void {
+		isRedrawRequested = true;
+	}
+
 	public static function createRenderer(window:Window, vsync:Bool = true):Renderer {
 		var renderer = new Renderer(window, vsync);
 		renderers.push(renderer);
+		requestRedraw();
 		return renderer;
 	}
 
@@ -115,6 +125,7 @@ class Application {
 	@:allow(fried.Events)
 	@:allow(fried.Window)
 	static function refreshRendererSizes(window:Window):Void {
+		requestRedraw();
 		for (renderer in renderers) {
 			if (renderer.window == window) {
 				renderer.refreshSize();
@@ -133,6 +144,7 @@ class Application {
 	}
 
 	public static function run(update:Float->Void):Void {
+		requestRedraw();
 		while (isRunning) {
 			var frameStart = Clock.micros();
 			if (host != null) {
@@ -168,8 +180,13 @@ class Application {
 			}
 			Profile.end(Profile.FIXED, profileFixed);
 
-			for (renderer in renderers) {
-				renderer.clear();
+			#if fried_editor
+			var isOnDemand = false;
+			#else
+			var isOnDemand = redrawOnDemand;
+			#end
+			if (!isOnDemand) {
+				clearRenderers();
 			}
 			DrawQueue.currentRenderTarget = renderers.length > 0 ? renderers[0] : null;
 			DrawQueue.currentCamera = null;
@@ -182,17 +199,30 @@ class Application {
 				}
 			}
 			Profile.end(Profile.UPDATE, profileUpdate);
-			var profileDraw = Profile.begin();
-			for (renderer in renderers) {
-				renderer.drawLayers();
+			var isDrawing = !isOnDemand || isRedrawRequested || Input.events.length > 0;
+			if (isDrawing) {
+				// Reset before drawing, so that a request made while drawing is for the next turn.
+				isRedrawRequested = false;
+				if (isOnDemand) {
+					clearRenderers();
+				}
+				var profileDraw = Profile.begin();
+				for (renderer in renderers) {
+					renderer.drawLayers();
+				}
+				Profile.end(Profile.DRAW, profileDraw);
+				var profileFlush = Profile.begin();
+				DrawQueue.flush(renderers);
+				if (host != null) {
+					host.afterDraw();
+				}
+				Profile.end(Profile.FLUSH, profileFlush);
+			} else {
+				DrawQueue.discard();
+				if (host != null) {
+					host.afterDraw();
+				}
 			}
-			Profile.end(Profile.DRAW, profileDraw);
-			var profileFlush = Profile.begin();
-			DrawQueue.flush(renderers);
-			if (host != null) {
-				host.afterDraw();
-			}
-			Profile.end(Profile.FLUSH, profileFlush);
 			Profile.end(Profile.WORK, frameStart);
 			#if fried_editor
 			if (onBeforePresent != null) {
@@ -200,15 +230,23 @@ class Application {
 			}
 			#end
 			var profilePresent = Profile.begin();
-			for (renderer in renderers) {
-				renderer.present();
+			if (isDrawing) {
+				for (renderer in renderers) {
+					renderer.present();
+				}
 			}
 			Profile.end(Profile.PRESENT, profilePresent);
 
 			Input.endFrame();
 			Profile.frame();
 
-			waitForFrameBudget(frameStart);
+			waitForFrameBudget(frameStart, isDrawing);
+		}
+	}
+
+	static function clearRenderers():Void {
+		for (renderer in renderers) {
+			renderer.clear();
 		}
 	}
 
@@ -242,7 +280,7 @@ class Application {
 		return true;
 	}
 
-	static function waitForFrameBudget(frameStart:Int):Void {
+	static function waitForFrameBudget(frameStart:Int, hasPresented:Bool):Void {
 		if (ApplicationNative.waitForHostFrame() != 0) {
 			return;
 		}
@@ -251,10 +289,11 @@ class Application {
 			return;
 		}
 		#end
-		if (targetFps <= 0 || everyRendererHasVsync()) {
+		// A turn that presents nothing waits for no vsync, so it always sleeps.
+		if (hasPresented && (targetFps <= 0 || everyRendererHasVsync())) {
 			return;
 		}
-		var budget = 1.0 / targetFps;
+		var budget = 1.0 / (targetFps > 0 ? targetFps : 60);
 		var spent = Clock.difference(Clock.micros(), frameStart) * Time.MICROSECOND;
 		if (spent < budget) {
 			Sys.sleep(budget - spent);

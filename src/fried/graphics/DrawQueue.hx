@@ -206,6 +206,12 @@ class DrawQueue {
 			draw(renderer);
 		}
 
+		discard();
+	}
+
+	// Drops what was submitted without drawing it.
+	@:allow(fried.Application)
+	static function discard():Void {
 		for (command in pendingDrawCommands) {
 			command.texture = null;
 			command.font = null;
