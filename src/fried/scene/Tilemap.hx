@@ -2,7 +2,7 @@ package fried.scene;
 
 import fried.graphics.DrawQueue;
 import fried.graphics.Texture;
-import fried.physics2d.Collider2D;
+import fried.physics2d.ColliderFactory;
 
 // A grid of tiles taken from one picture, which is drawn as the cells it holds. The grid lives in the native layer and the renderer draws only the tiles the screen shows, so a large map costs no more than the part in view. Its position is its top left corner, it is scaled with its parent and it is never turned.
 @:serializable
@@ -64,8 +64,10 @@ class Tilemap extends Renderer2D {
 		for (index in 0...count) {
 			TilemapNative.solidRect(index, cpp.Pointer.ofArray(values).raw);
 			var object = new GameObject("Collider", new Transform2D(values[0] * tileWidth, values[1] * tileHeight));
-			var collider = object.addComponent(new Collider2D(values[2] * tileWidth, values[3] * tileHeight));
-			collider.collisionLayer = collisionLayer;
+			var collider:Null<Component> = ColliderFactory.make(values[2] * tileWidth, values[3] * tileHeight, collisionLayer);
+			if (collider != null) {
+				object.addComponent(collider);
+			}
 			colliders.push(object);
 			object.transform.setParent(transform);
 		}
