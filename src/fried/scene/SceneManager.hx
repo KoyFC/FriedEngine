@@ -21,6 +21,7 @@ class SceneManager {
 		if (loaders.exists(name)) {
 			throw 'A scene named $name is already registered.';
 		}
+		SceneHost.install();
 		loaders.set(name, load);
 		registeredNames.push(name);
 	}
@@ -28,6 +29,7 @@ class SceneManager {
 	#if fried_editor
 	// Replaces what a name loads, or registers it, so the editor can run the scene it is showing in place of the one on disk.
 	public static function replace(name:String, load:SceneContext->Void):Void {
+		SceneHost.install();
 		if (!loaders.exists(name)) {
 			registeredNames.push(name);
 		}
@@ -60,6 +62,7 @@ class SceneManager {
 		if (autoloaded.exists(name)) {
 			throw 'The autoload $name was already added.';
 		}
+		SceneHost.install();
 		if (autoloadContext == null) {
 			autoloadContext = new SceneContext("autoload");
 		}
@@ -77,7 +80,7 @@ class SceneManager {
 		return scene;
 	}
 
-	@:allow(fried.Application)
+	@:allow(fried.scene.SceneHost)
 	@:allow(fried.Bootstrap)
 	static function unloadAutoloads():Void {
 		if (autoloadContext != null) {
@@ -91,7 +94,7 @@ class SceneManager {
 		return registeredNames.copy();
 	}
 
-	@:allow(fried.Application)
+	@:allow(fried.scene.SceneHost)
 	static function applyPendingLoad():Void {
 		if (pendingName != null) {
 			var name = pendingName;
@@ -129,7 +132,7 @@ class SceneManager {
 		Log.info('Memory before loading $name: ${Application.freeMemoryKb()} KB');
 	}
 
-	@:allow(fried.Application)
+	@:allow(fried.scene.SceneHost)
 	@:allow(fried.Bootstrap)
 	static function unloadActive():Void {
 		pendingName = null;

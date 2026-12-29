@@ -82,6 +82,7 @@ class Scene {
 	var areCollidersDirty:Bool;
 
 	public function new(name:String = "Scene") {
+		SceneHost.install();
 		this.name = name;
 		viewWidth = 0;
 		viewHeight = 0;

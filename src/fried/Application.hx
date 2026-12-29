@@ -8,7 +8,6 @@ import fried.input.Input;
 import fried.input.InputAction;
 import fried.io.Filesystem;
 import fried.io.UserData;
-import fried.scene.SceneManager;
 
 class Application {
 	public static var isRunning(default, null):Bool = false;
@@ -16,6 +15,9 @@ class Application {
 	public static var targetFps:Int = 60;
 
 	public static var renderers(default, null):Array<Renderer> = [];
+
+	@:allow(fried.scene.SceneHost)
+	static var host:Null<FrameHost>;
 
 	// The key `project.fried` and scene files use for this platform: pc, vita, switch, 3ds, nds, cg50, web or android.
 	public static var platformName(default, null):String;
@@ -52,8 +54,9 @@ class Application {
 	}
 
 	public static function shutdown():Void {
-		SceneManager.unloadActive();
-		SceneManager.unloadAutoloads();
+		if (host != null) {
+			host.shutdown();
+		}
 		destroyRenderers();
 		Font.destroyAll();
 		Sound.destroyAll();
@@ -123,7 +126,9 @@ class Application {
 	public static function run(update:Float->Void):Void {
 		while (isRunning) {
 			var frameStart = Clock.micros();
-			SceneManager.applyPendingLoad();
+			if (host != null) {
+				host.beginFrame();
+			}
 
 			if (Events.pump()) {
 				isRunning = false;
@@ -175,6 +180,9 @@ class Application {
 			Profile.end(Profile.DRAW, profileDraw);
 			var profileFlush = Profile.begin();
 			DrawQueue.flush(renderers);
+			if (host != null) {
+				host.afterDraw();
+			}
 			Profile.end(Profile.FLUSH, profileFlush);
 			Profile.end(Profile.WORK, frameStart);
 			#if fried_editor
