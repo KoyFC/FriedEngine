@@ -10,6 +10,7 @@ All notable changes to Fried Engine are written here, newest version first.
 ## vX.Y.Z
 
 ### Added
+- A project can bring its own C++: `fried_add_game()` includes `native/native.cmake` when the project has one. See [A project's own C++](https://koyfc.github.io/FriedEngine/architecture/project-native/).
 - `fried.App.run()`, the whole `main` of a program without scenes: the window, a layer of its own, a second one for the bottom screen of a 3DS or DS if it gives one, drawing only when needed, and the shutdown. See [Writing an app](https://koyfc.github.io/FriedEngine/architecture/apps/).
 - With the `audio` module off, no audio device is opened, SDL_mixer is not linked and audio files are left out of the built assets.
 - `sandbox-app/`, a program with its own `main` and no scenes, for the PC, the 3DS and the DS.
