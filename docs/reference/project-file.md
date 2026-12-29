@@ -8,6 +8,7 @@ A game declares itself in a `project.fried` at its own root, in YAML (see [YAML 
 | `organization` | string | required | The other half of the identity handed to `SDL_GetPrefPath()`, and one of the inputs of the Switch's NACP. |
 | `version` | string | required | Goes to the Vita packaging step, which is why it uses the `XX.XX` shape a Vita package requires, and to the Switch's NACP. |
 | `platforms.vita.titleId` | string | required for a Vita build | Goes to the Vita packaging step. |
+| `type` | `game` or `app` | `game` | An `app` starts with every module off. See [Modules](../architecture/modules.md#turning-a-module-off). |
 | `window.title` | string | required where the game reads it | The window title. |
 | `display.mode` | `default`, `fit`, `integer`, `expand`, `pixel`, `height` or `stretch` | `default` | How the game fills the screen. |
 | `display.width`, `display.height` | whole numbers above zero | required for every mode but `default`; a window opens at 640 by 480 on a computer when they are missing | The size the game is designed for. |
@@ -27,7 +28,7 @@ A game declares itself in a `project.fried` at its own root, in YAML (see [YAML 
 | `platforms.nds.subtitle1` | string, up to 31 characters | the organization | The DS banner's second line. |
 | `platforms.nds.subtitle2` | string, up to 31 characters | `Version <version>` | The DS banner's third line. |
 | `platforms.android.package`, `.versionCode`, `.orientation` | string, whole number, string | see the Android page | The application id, version code and orientation. |
-| `modules` | map of module to backend | each module's default | The backend every platform uses for a module, unless its profile says otherwise. See [Modules](../architecture/modules.md). |
+| `modules` | map of module to backend | each module's default, `none` in an app | The backend every platform uses for a module, unless its profile says otherwise; `none` turns the module off for the whole project. See [Modules](../architecture/modules.md). |
 | `platforms.<p>.modules` | map of module to backend | the root `modules` | The backends this platform uses. Choosing one that does not run on the platform is refused at configure time. A root `modules` choice the platform cannot run is replaced by the module's default there. |
 | `physics2d.pixelsPerMeter` | number above zero | 32 | Pixels in a Box2D meter. |
 | `physics2d.gravity` | `[x, y]` | `[0, 980]` | Box2D's gravity in pixels a second squared. |

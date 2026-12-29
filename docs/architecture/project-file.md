@@ -8,11 +8,19 @@ Everything per platform is in its profile under `platforms`; see [Build profiles
 
 Each side reads only the keys it consumes.
 
+`type` is `game`, which a missing key means, or `app`, for a program that is not a game, and any other value fails the build. The only difference for the build is what the [modules](modules.md) start as: an app has them all off, and turns on what it needs in `modules`, where `none` turns a module off in either type:
+
+```yaml
+type: app
+modules:
+  audio: native
+```
+
 `platforms` says which platforms the game builds for, and like `display` it is read only by CMake: Haxe never learns the platform, since `build/cpp` is generated once for every platform. It is a map from the names `fried_add_game` gives the platform it configures for (`pc`, `vita`, `switch`, `3ds`, `nds`, `cg50`, `web` and `android`) to a [build profile](build-profiles.md), `pc` standing for every computer, and `cmake/ProjectPlatforms.cmake` refuses to configure for one the list leaves out, naming the platforms it declares and the key to edit. It is an allow-list, and a project that declares none builds everywhere, so existing projects are unchanged. The editor player is exempt, since it is a computer build of any project, including one that declares only the DS.
 
 The list also decides what is checked on every build, so that a limit is met on the computer a game is developed on rather than on the hardware: a PNG past the 1024 pixels a side the 3DS and DS GPUs take warns when either is listed, and the audio files the fx-CG50 build leaves out are counted when it is. A project that declares none is checked for the platform it configures for.
 
-There are no tiers: nothing a project could choose changes how the engine is built, since each platform's backends and limits follow from the platform, and the game asks the engine at run time what it can draw. If a choice ever does, it should follow from this list rather than be a second setting that could contradict it.
+There are no tiers: beyond its modules, nothing a project could choose changes how the engine is built, since each platform's backends and limits follow from the platform, and the game asks the engine at run time what it can draw. If a choice ever does, it should follow from this list rather than be a second setting that could contradict it.
 
 `display` says how the game fills the screen. Its `mode` is `default`, `fit`, `integer`, `expand`, `pixel`, `height` or `stretch`, and every mode but `default` also takes the `width` and `height` the game is designed for. Its `filter`, `nearest` unless it says `linear`, is how every texture is sampled when drawn at another size, whether the display or a transform scaled it, so it applies in `default` as well: pixel art wants `nearest`, and art drawn at a higher resolution than it is shown at wants `linear`. There is one `display` for every platform, since a game picks a design size and each screen scales it its own way: a `<platform>.display` is refused at configure time.
 
