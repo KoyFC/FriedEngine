@@ -1,0 +1,9 @@
+name: Fried Sandbox App
+organization: Fried Engine
+platforms:
+  3ds: {}
+  nds: {}
+  pc: {}
+version: "01.00"
+window:
+  title: Fried Engine app
