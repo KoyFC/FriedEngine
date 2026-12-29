@@ -1,8 +1,6 @@
 package fried;
 
-import fried.graphics.Color;
 import fried.graphics.Renderer;
-import fried.io.Filesystem;
 import fried.scene.Scene;
 import fried.scene.Screen;
 import fried.scene.SceneLayer;
@@ -15,19 +13,20 @@ import fried.scene.serialization.SceneLoader;
 
 // Starts a game the way the editor describes it: a window and a renderer from project.fried, the game's nodes and scene files registered, and the scene the project names opened. A game's own code is its nodes and, if it needs one, a Game.
 class Bootstrap {
-	public static var window(default, null):Window;
-	public static var renderer(default, null):Renderer;
+	public static var window(get, never):Window;
+	public static var renderer(get, never):Renderer;
 
-	static var bottom:Null<Renderer>;
-
-	// The renderer of the bottom screen of a console with two, made the first time something needs it, or null where the platform has one screen. The window is the screen, so its size is the screen's.
+	// The renderer of the bottom screen of a console with two, made the first time something needs it, or null where the platform has one screen.
 	public static function bottomRenderer():Null<Renderer> {
-		if (bottom == null && Window.maxCount > 1) {
-			var bottomWindow = new Window(Project.windowTitle(), 320, 240);
-			bottom = Application.createRenderer(bottomWindow, Project.vsync());
-			bottom.drawColor = Color.rgb(24, 24, 32);
-		}
-		return bottom;
+		return MainWindow.bottomRenderer();
+	}
+
+	static function get_window():Window {
+		return MainWindow.window;
+	}
+
+	static function get_renderer():Renderer {
+		return MainWindow.renderer;
 	}
 
 	#if fried_editor
@@ -58,26 +57,12 @@ class Bootstrap {
 
 	public static function run():Void {
 		Application.init();
-		var windowWidth = Project.displayWidth();
-		var windowHeight = Project.displayHeight();
 		#if fried_editor
-		if (windowWidthOverride > 0 && windowHeightOverride > 0) {
-			windowWidth = windowWidthOverride;
-			windowHeight = windowHeightOverride;
-		}
+		MainWindow.open(windowWidthOverride, windowHeightOverride);
+		#else
+		MainWindow.open();
 		#end
-		window = new Window(Project.windowTitle(), windowWidth, windowHeight);
-		var icon = Filesystem.resolveAsset("game", "icon.png");
-		if (Filesystem.exists(icon)) {
-			window.setIcon(icon);
-		}
-		window.onClose = Application.quit;
-		renderer = Application.createRenderer(window, Project.vsync());
-		if (!Project.vsync()) {
-			Application.targetFps = Project.defaultTargetFramerate();
-		}
 		Time.setFixedRate(Project.physicsRate());
-		renderer.drawColor = Color.rgb(24, 24, 32);
 
 		ComponentDiscovery.register();
 		var scenes = Project.sceneNames();
@@ -99,10 +84,7 @@ class Bootstrap {
 				#end
 			});
 		}
-		var inputText = Project.inputMapsText();
-		if (inputText != "") {
-			fried.input.InputMaps.load(haxe.Json.parse(inputText));
-		}
+		Project.loadInputMaps();
 		for (name in Project.autoloadNames()) {
 			SceneManager.addAutoload(name, renderer, loadAutoload(name));
 		}
@@ -140,8 +122,7 @@ class Bootstrap {
 		#end
 		SceneManager.unloadActive();
 		SceneManager.unloadAutoloads();
-		Application.destroyRenderers();
-		window.destroy();
+		MainWindow.close();
 		Application.shutdown();
 	}
 }
