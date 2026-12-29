@@ -2,7 +2,7 @@ package fried.scene;
 
 @:include("scene/tilemap.h")
 extern class TilemapNative {
-	@:native("fried_tilemap_create") static function create(width:Int, height:Int, tileWidth:Int, tileHeight:Int, columns:Int):Int;
+	@:native("fried_tilemap_create") static function create(width:Int, height:Int, tileWidth:Int, tileHeight:Int, columns:Int, spacing:Int, margin:Int):Int;
 
 	@:native("fried_tilemap_release") static function release(id:Int):Void;
 

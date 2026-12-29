@@ -23,9 +23,9 @@ const FriedTilemap *fried_tilemap_get(int id)
 
 extern "C"
 {
-    int fried_tilemap_create(int width, int height, int tileWidth, int tileHeight, int columns)
+    int fried_tilemap_create(int width, int height, int tileWidth, int tileHeight, int columns, int spacing, int margin)
     {
-        if (width <= 0 || height <= 0 || tileWidth <= 0 || tileHeight <= 0 || columns <= 0)
+        if (width <= 0 || height <= 0 || tileWidth <= 0 || tileHeight <= 0 || columns <= 0 || spacing < 0 || margin < 0)
         {
             return -1;
         }
@@ -37,7 +37,7 @@ extern "C"
             free(map);
             return -1;
         }
-        *map = {width, height, tileWidth, tileHeight, columns, cells};
+        *map = {width, height, tileWidth, tileHeight, columns, spacing, margin, cells};
         if (!s_freeIds.empty())
         {
             int id = s_freeIds.back();

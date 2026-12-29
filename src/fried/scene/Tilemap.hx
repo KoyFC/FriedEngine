@@ -17,6 +17,10 @@ class Tilemap extends Renderer2D {
 	public var tileWidth(default, set):Int;
 	public var tileHeight(default, set):Int;
 
+	// The pixels of the picture between two tiles, and around all of them.
+	public var spacing(default, set):Int;
+	public var margin(default, set):Int;
+
 	// The size of the map in tiles.
 	public var mapWidth(default, set):Int;
 	public var mapHeight(default, set):Int;
@@ -42,6 +46,8 @@ class Tilemap extends Renderer2D {
 		this.texture = texture;
 		this.tileWidth = tileWidth;
 		this.tileHeight = tileHeight;
+		spacing = 0;
+		margin = 0;
 		this.mapWidth = mapWidth;
 		this.mapHeight = mapHeight;
 		cells = "";
@@ -100,11 +106,11 @@ class Tilemap extends Renderer2D {
 	// Makes the native map again from the fields, which is what a change of any of them does while the object is in a scene.
 	function build():Void {
 		release();
-		if (place == null || place.slot < 0 || texture == null || mapWidth <= 0 || mapHeight <= 0 || tileWidth <= 0 || tileHeight <= 0) {
+		if (place == null || place.slot < 0 || texture == null || mapWidth <= 0 || mapHeight <= 0 || tileWidth <= 0 || tileHeight <= 0 || spacing < 0 || margin < 0) {
 			return;
 		}
-		var columns = Std.int(texture.width / tileWidth);
-		store = TilemapNative.create(mapWidth, mapHeight, tileWidth, tileHeight, columns < 1 ? 1 : columns);
+		var columns = Std.int((texture.width - 2 * margin + spacing) / (tileWidth + spacing));
+		store = TilemapNative.create(mapWidth, mapHeight, tileWidth, tileHeight, columns < 1 ? 1 : columns, spacing, margin);
 		if (store < 0) {
 			return;
 		}
@@ -165,6 +171,18 @@ class Tilemap extends Renderer2D {
 
 	function set_tileHeight(value:Int):Int {
 		tileHeight = value;
+		build();
+		return value;
+	}
+
+	function set_spacing(value:Int):Int {
+		spacing = value;
+		build();
+		return value;
+	}
+
+	function set_margin(value:Int):Int {
+		margin = value;
 		build();
 		return value;
 	}
