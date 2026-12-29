@@ -24,9 +24,7 @@ private class CanvasBucket {
 // A tree of game objects and the lists a frame runs through. The lists hold only the components whose class overrides the hook, in tree order, and are filled again only when the tree changed, so a frame never walks the tree.
 @:allow(fried.scene)
 class Scene {
-	// The draw order a renderer layer leaves for the canvas layers of its scene: the world is drawn at the layer's own index and each canvas layer after it, so a world node's priority never lifts it over an interface.
-	@:allow(fried.graphics.Renderer)
-	public static inline var CANVAS_SLOTS:Int = 64;
+	public static inline var CANVAS_SLOTS:Int = DrawQueue.LAYER_SLOTS;
 
 	public var name:String;
 

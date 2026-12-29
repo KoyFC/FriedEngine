@@ -5,6 +5,9 @@ import fried.Profile;
 
 
 class DrawQueue {
+	// The draw order a renderer layer leaves for the canvas layers of its scene: the world is drawn at the layer's own index and each canvas layer after it, so a world node's priority never lifts it over an interface.
+	public static inline var LAYER_SLOTS:Int = 64;
+
 	public static var capacity(get, never):Int;
 
 	public static var currentRenderTarget:Renderer;
