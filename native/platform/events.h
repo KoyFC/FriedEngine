@@ -8,6 +8,7 @@ enum FriedWindowEventType
     FRIED_WINDOW_EVENT_FOCUS_GAINED = 3,
     FRIED_WINDOW_EVENT_FOCUS_LOST = 4,
     FRIED_WINDOW_EVENT_MOVED = 5,
+    FRIED_WINDOW_EVENT_EXPOSED = 6,
 };
 
 enum FriedInputEventType

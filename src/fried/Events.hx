@@ -31,13 +31,17 @@ class Events {
 							window.onMove(EventsNative.getData1(), EventsNative.getData2());
 						}
 					case FocusGained:
+						Application.requestRedraw();
 						if (window.onFocusChanged != null) {
 							window.onFocusChanged(true);
 						}
 					case FocusLost:
+						Application.requestRedraw();
 						if (window.onFocusChanged != null) {
 							window.onFocusChanged(false);
 						}
+					case Exposed:
+						Application.requestRedraw();
 					case None:
 				}
 			}
@@ -53,6 +57,7 @@ private enum abstract WindowEventType(Int) {
 	var FocusGained = 3;
 	var FocusLost = 4;
 	var Moved = 5;
+	var Exposed = 6;
 }
 
 @:include("platform/events.h")

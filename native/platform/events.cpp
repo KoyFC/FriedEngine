@@ -86,6 +86,12 @@ namespace
         case SDL_WINDOWEVENT_FOCUS_LOST:
             type = FRIED_WINDOW_EVENT_FOCUS_LOST;
             break;
+        // Each of these can leave the window blank until something is drawn.
+        case SDL_WINDOWEVENT_EXPOSED:
+        case SDL_WINDOWEVENT_SHOWN:
+        case SDL_WINDOWEVENT_RESTORED:
+            type = FRIED_WINDOW_EVENT_EXPOSED;
+            break;
         default:
             return;
         }
