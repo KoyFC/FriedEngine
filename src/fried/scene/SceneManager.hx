@@ -96,6 +96,9 @@ class SceneManager {
 
 	@:allow(fried.scene.SceneHost)
 	static function applyPendingLoad():Void {
+		if (pendingName != null || pendingUnloads.length > 0 || pendingAdditive.length > 0) {
+			Application.requestRedraw();
+		}
 		if (pendingName != null) {
 			var name = pendingName;
 			pendingName = null;
