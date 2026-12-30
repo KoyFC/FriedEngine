@@ -1,0 +1,13 @@
+version: 3
+name: Sandbox LDtk
+camera: camera
+objects:
+  - id: ldtk-root
+    name: LDtk
+    children:
+      - id: camera
+        name: Camera
+        transform: {type: Transform2D, x: 64, y: 40}
+        components:
+          - {type: Camera, zoom: 5}
+      - {id: level, instance: Ldtk_Meadow, transform: {x: 0, y: 0}}

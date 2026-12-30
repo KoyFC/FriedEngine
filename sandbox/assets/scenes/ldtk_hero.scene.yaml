@@ -1,0 +1,17 @@
+version: 3
+name: LDtk Hero
+objects:
+  - id: hero
+    name: Hero
+    transform: {type: Transform2D}
+    components:
+      - type: SpriteRenderer
+        texture: {root: game, path: sprite.png}
+      - {type: Player, speed: 60}
+      - {type: Body2D}
+    children:
+      - id: hero-hitbox
+        name: Hero hitbox
+        transform: {type: Transform2D, x: 3, y: 9}
+        components:
+          - {type: Collider2D, height: 7, width: 10}

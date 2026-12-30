@@ -13,7 +13,7 @@ import fried.scene.Transform2D;
 class Player extends Component {
 	public var speed:Float;
 
-	// The object whose y splits what the player walks in front of from what it walks behind.
+	// The object whose y splits what the player walks in front of from what it walks behind, when there is one.
 	public var wall:Transform2D;
 
 	@:noSerialize public var blockedBy(default, null):String;
@@ -66,6 +66,8 @@ class Player extends Component {
 			sprite.flip = FlipMode.None;
 		}
 
-		sprite.priority = place.y < wall.y ? -1 : 1;
+		if (wall != null) {
+			sprite.priority = place.y < wall.y ? -1 : 1;
+		}
 	}
 }
