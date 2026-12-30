@@ -144,6 +144,12 @@ extern "C"
         out[3] = fried_bounds_high_single(world[1], height, world[4]);
     }
 
+    bool fried_transform2d_is_plain(int slot)
+    {
+        const float *world = s_slots[slot].m_world;
+        return world[2] == 0.0f && world[3] == 1.0f && world[4] == 1.0f;
+    }
+
     void fried_transform2d_set_world(int slot, const float *values)
     {
         float *world = s_slots[slot].m_world;

@@ -54,11 +54,15 @@ class Transform2D extends Transform {
 
 	// The opposite of the world values: sets the position and rotation that put this transform there under its parents. A position along an axis a parent has scaled to nothing stays as it is, since no value would move it.
 	function placeInWorld(atX:Float, atY:Float, turned:Float):Void {
+		moveInWorld(atX, atY);
+		rotation = parentItem == null ? turned : turned - parentItem.worldRotation;
+	}
+
+	function moveInWorld(atX:Float, atY:Float):Void {
 		var p = parentItem;
 		if (p == null) {
 			x = atX;
 			y = atY;
-			rotation = turned;
 			return;
 		}
 		var offsetX:Float = atX - p.worldX;
@@ -80,7 +84,24 @@ class Transform2D extends Transform {
 		if (parentScaleY != ZERO) {
 			y = parentScaleY == ONE ? offsetY : offsetY / parentScaleY;
 		}
-		rotation = turned - parentTurn;
+	}
+
+	// Whether no parent turns or scales this transform, asked of the store where it can be, which on the DS answers with integers.
+	function isParentPlain():Bool {
+		var p = parentItem;
+		if (p == null) {
+			return true;
+		}
+		if (storedParent != null) {
+			storedParent.ensureSlot();
+			return TransformStore2D.isPlain(storedParent.slot);
+		}
+		return p.worldRotation == ZERO && p.worldScaleX == ONE && p.worldScaleY == ONE;
+	}
+
+	function hasParentScaledAway():Bool {
+		var p = parentItem;
+		return p != null && (p.worldScaleX == ZERO || p.worldScaleY == ZERO);
 	}
 
 	override function isPlaced2D():Bool {

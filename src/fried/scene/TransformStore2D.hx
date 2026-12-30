@@ -26,6 +26,8 @@ extern class TransformStore2D {
 
 	@:native("fried_transform2d_bounds") static function bounds(slot:Int, width:Single, height:Single, out:cpp.RawPointer<Int>):Void;
 
+	@:native("fried_transform2d_is_plain") static function isPlain(slot:Int):Bool;
+
 	@:native("fried_transform2d_set_world") static function setWorld(slot:Int, values:cpp.RawConstPointer<Single>):Void;
 
 	@:native("fried_transform2d_read_world") static function readWorld(slot:Int, out:cpp.RawPointer<Single>):Void;

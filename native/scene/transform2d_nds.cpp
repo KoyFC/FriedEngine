@@ -156,6 +156,12 @@ extern "C"
         out[3] = fried_bounds_clamp(extentY < 0 ? startY : startY + extentY);
     }
 
+    bool fried_transform2d_is_plain(int slot)
+    {
+        const FriedTransform2DFixed &world = s_slots[slot].m_world;
+        return world.m_rotation == 0 && world.m_scaleX == s_unitScale && world.m_scaleY == s_unitScale;
+    }
+
     void fried_transform2d_set_world(int slot, const float *values)
     {
         FriedTransform2DFixed &world = s_slots[slot].m_world;

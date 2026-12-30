@@ -3,7 +3,7 @@ package fried.physics2d;
 import fried.scene.Component;
 import fried.scene.Transform2D;
 
-// Moves its object by its velocity in every fixed step, and stops it against the solid colliders of the scene, one axis at a time so a run into a wall still slides along it. Its Collider2D is on the same object, or on its first child. The object is moved in its own coordinates, which is the world's while its parent is not scaled or turned.
+// Moves its object by its velocity in every fixed step, and stops it against the solid colliders of the scene, one axis at a time so a run into a wall still slides along it. Its Collider2D is on the same object, or on its first child. Velocity and gravity are world amounts, whatever turns or scales the parents.
 //
 // A body whose Collider2D is a trigger is never stopped: it moves freely and `contacts` holds everything its collider overlaps that its mask names, solid or not. Any other body is stopped by the solid colliders of the layers its mask names, and `contacts` holds those that stopped it and then the triggers it overlaps. An object that moved earlier in the same step is an obstacle for those after it, in tree order.
 @:serializable
@@ -47,6 +47,13 @@ class Body2D extends Component {
 	var wasOn:Bool;
 
 	var sceneBodies:Null<SceneBodies2D>;
+
+	// Under a parent that is turned or scaled, a position written to the object comes back rounded, so the body moves this one in the world and only writes it out. `seen` is what the object read back: any other value means it has been moved since.
+	var isHeld:Bool = false;
+	var heldX:Single;
+	var heldY:Single;
+	var seenX:Single;
+	var seenY:Single;
 
 	public function new(velocityX:Single = 0.0, velocityY:Single = 0.0) {
 		super();
@@ -130,6 +137,12 @@ class Body2D extends Component {
 			velocityX += GRAVITY_X * gravityScale * delta;
 			velocityY += GRAVITY_Y * gravityScale * delta;
 		}
+		var isPlain = target.isParentPlain();
+		if (isPlain) {
+			isHeld = false;
+		} else {
+			hold();
+		}
 		if (collider.boundsDirty) {
 			collider.refreshBounds();
 		}
@@ -144,18 +157,56 @@ class Body2D extends Component {
 			(moveY > 0 ? collider.boundsBottom + moveY : collider.boundsBottom) + 1);
 
 		if (collider.isTrigger) {
-			target.translate(dx, dy);
+			if (isPlain) {
+				target.translate(dx, dy);
+			} else {
+				moveHeld(dx, dy);
+			}
 			collectOverlaps(nearby, false);
 		} else {
+			var touch = isPlain ? 0 : rounding();
 			if (dx != ZERO) {
-				target.x += dx;
-				isBlockedX = stopAgainstSolids(nearby, true, dx > ZERO);
+				var isPositive = dx > ZERO;
+				if (isPlain) {
+					target.x += dx;
+				} else {
+					moveHeld(dx, ZERO);
+				}
+				var depth = depthInto(nearby, true, isPositive, touch);
+				isBlockedX = depth > 0;
+				if (isBlockedX) {
+					var back = (isPositive ? -depth : depth) * UNIT;
+					if (isPlain) {
+						target.x += back;
+					} else {
+						heldX += back;
+						collider.moved();
+					}
+				}
 			}
 			if (dy != ZERO) {
-				target.y += dy;
-				isBlockedY = stopAgainstSolids(nearby, false, dy > ZERO);
+				var isPositive = dy > ZERO;
+				if (isPlain) {
+					target.y += dy;
+				} else {
+					moveHeld(ZERO, dy);
+				}
+				var depth = depthInto(nearby, false, isPositive, touch);
+				isBlockedY = depth > 0;
+				if (isBlockedY) {
+					var back = (isPositive ? -depth : depth) * UNIT;
+					if (isPlain) {
+						target.y += back;
+					} else {
+						heldY += back;
+						collider.moved();
+					}
+				}
 			}
 			collectOverlaps(nearby, true);
+		}
+		if (!isPlain && (dx != ZERO || dy != ZERO)) {
+			release();
 		}
 		if (bodyType == BodyType.Dynamic) {
 			if (isBlockedX) {
@@ -168,8 +219,42 @@ class Body2D extends Component {
 		ColliderGrid.sortByOrder(contacts);
 	}
 
-	// Backs the node out of the deepest solid it ran into along an axis, which leaves it touching and not short of it.
-	function stopAgainstSolids(list:Array<Collider2D>, isAxisX:Bool, isPositive:Bool):Bool {
+	function hold():Void {
+		var atX = target.worldX;
+		var atY = target.worldY;
+		if (!isHeld || atX != seenX || atY != seenY) {
+			isHeld = true;
+			heldX = seenX = atX;
+			heldY = seenY = atY;
+		}
+		collider.holder = this;
+		collider.moved();
+	}
+
+	function moveHeld(dx:Single, dy:Single):Void {
+		heldX += dx;
+		heldY += dy;
+		collider.moved();
+	}
+
+	// Writes the held position to the object. An axis a parent has scaled to nothing takes no position, so there the body stays where the object is.
+	function release():Void {
+		target.moveInWorld(heldX, heldY);
+		seenX = target.worldX;
+		seenY = target.worldY;
+		isHeld = !target.hasParentScaledAway();
+		collider.moved();
+	}
+
+	// How far two boxes may be into each other and only be touching, in units of a box, where positions have been through a turned or scaled parent: a few units in the last place of the body's farthest edge.
+	function rounding():Int {
+		var farthest = collider.boundsRight > -collider.boundsLeft ? collider.boundsRight : -collider.boundsLeft;
+		var down = collider.boundsBottom > -collider.boundsTop ? collider.boundsBottom : -collider.boundsTop;
+		return 4 + ((down > farthest ? down : farthest) >> 20);
+	}
+
+	// How deep the body is in the deepest solid it ran into along an axis. Backing out by that leaves it touching and not short of it. A solid it is no more than `touch` into across the axis is one it slides along.
+	function depthInto(list:Array<Collider2D>, isAxisX:Bool, isPositive:Bool, touch:Int):Int {
 		if (collider.boundsDirty) {
 			collider.refreshBounds();
 		}
@@ -189,6 +274,10 @@ class Body2D extends Component {
 				&& collider.boundsBottom > other.boundsTop)) {
 				continue;
 			}
+			if (touch > 0 && (isAxisX ? collider.boundsBottom - other.boundsTop <= touch || other.boundsBottom - collider.boundsTop <= touch
+				: collider.boundsRight - other.boundsLeft <= touch || other.boundsRight - collider.boundsLeft <= touch)) {
+				continue;
+			}
 			var penetration:Int;
 			if (isAxisX) {
 				penetration = isPositive ? collider.boundsRight - other.boundsLeft : other.boundsRight - collider.boundsLeft;
@@ -202,16 +291,7 @@ class Body2D extends Component {
 				contacts.push(other);
 			}
 		}
-		if (depth <= 0) {
-			return false;
-		}
-		var back = (isPositive ? -depth : depth) * UNIT;
-		if (isAxisX) {
-			target.x += back;
-		} else {
-			target.y += back;
-		}
-		return true;
+		return depth;
 	}
 
 	// What the body overlaps once it has moved: the triggers for a solid body, and everything for a trigger one.

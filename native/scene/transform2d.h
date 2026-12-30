@@ -20,6 +20,8 @@ extern "C"
     void fried_transform2d_update(int slot);
     // A Collider's box in world space as four integers in 20.12 (left, top, right, bottom), from the slot's world values and the collider's own width and height, as math/fixed_point.h works them out.
     void fried_transform2d_bounds(int slot, float width, float height, int *out);
+    // Whether the slot's world values neither turn nor scale what is under it.
+    bool fried_transform2d_is_plain(int slot);
     // For a node placed by Haxe, whose children may still be worked out here.
     void fried_transform2d_set_world(int slot, const float *values);
     void fried_transform2d_read_world(int slot, float *out);

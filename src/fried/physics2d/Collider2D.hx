@@ -48,6 +48,9 @@ class Collider2D extends Renderer2D implements TransformWatcher {
 	var body:Body2D;
 	var shapeHandle:Int = -1;
 
+	// The body that moves it, once it has had to keep its own position (see Body2D).
+	var holder:Null<Body2D>;
+
 	var sceneBodies:Null<SceneBodies2D>;
 
 	static var boundsValues:Array<Int> = [0, 0, 0, 0];
@@ -62,6 +65,7 @@ class Collider2D extends Renderer2D implements TransformWatcher {
 	static inline var ZERO:Single = 0.0;
 	static inline var ONE:Single = 1.0;
 	static inline var HALF:Single = 0.5;
+	static inline var DEGREES_TO_RADIANS:Single = 0.017453292519943295;
 
 	// The same box as Singles, for what asks for left, right, top and bottom, which is worked out only when one of them is read.
 	var exactLeft:Single;
@@ -132,6 +136,10 @@ class Collider2D extends Renderer2D implements TransformWatcher {
 	}
 
 	function refreshBounds():Void {
+		if (holder != null && holder.isHeld && holder.target.worldX == holder.seenX && holder.target.worldY == holder.seenY) {
+			refreshHeldBounds(holder);
+			return;
+		}
 		if (place.slot >= 0) {
 			place.ensureSlot();
 			var values = boundsValues;
@@ -147,6 +155,35 @@ class Collider2D extends Renderer2D implements TransformWatcher {
 		var scaleY = place.worldScaleY;
 		var originX = place.worldX;
 		var originY = place.worldY;
+		boundsLeft = FixedPoint.low(originX, width, scaleX);
+		boundsRight = FixedPoint.high(originX, width, scaleX);
+		boundsTop = FixedPoint.low(originY, height, scaleY);
+		boundsBottom = FixedPoint.high(originY, height, scaleY);
+		boundsDirty = false;
+	}
+
+	// The box where the body holds its object, which what the object reads back is only close to. A child's offset is worked out from the object's turn and scale, as its transform would, and so is the same wherever the object is.
+	function refreshHeldBounds(body:Body2D):Void {
+		var target = body.target;
+		var originX:Single = body.heldX;
+		var originY:Single = body.heldY;
+		if (place != target) {
+			var offsetX:Single = place.x * target.worldScaleX;
+			var offsetY:Single = place.y * target.worldScaleY;
+			var turn:Single = target.worldRotation;
+			if (turn != ZERO) {
+				var radians:Single = turn * DEGREES_TO_RADIANS;
+				var cosine:Single = Math.cos(radians);
+				var sine:Single = Math.sin(radians);
+				originX = originX + offsetX * cosine - offsetY * sine;
+				originY = originY + offsetX * sine + offsetY * cosine;
+			} else {
+				originX += offsetX;
+				originY += offsetY;
+			}
+		}
+		var scaleX = place.worldScaleX;
+		var scaleY = place.worldScaleY;
 		boundsLeft = FixedPoint.low(originX, width, scaleX);
 		boundsRight = FixedPoint.high(originX, width, scaleX);
 		boundsTop = FixedPoint.low(originY, height, scaleY);
