@@ -32,6 +32,8 @@ All notable changes to Fried Engine are written here, newest version first.
 - The Vita build links with Box2D, which its relocations did not allow.
 - The sandbox's player went through the posts on Box2D, because its `Body2D` was on a sibling of its collider and not on its object.
 - On Box2D, a body under a moved, scaled or turned object, such as an entity of an instanced level or any body of an instanced scene, was put in the wrong place and went through the colliders around it. A collider on a child of a turned body was also turned twice, and one scaled to nothing made its body NaN.
+- With the built-in 2D and 3D physics, a body under a scaled or turned object moved its velocity and gravity in that object's units and directions, and stopped short of or inside the solids.
+- On Jolt, a body under a turned object flew off, one under a scaled object rested at the wrong height, and a parent the game moved did not carry it. A collider on a child of a turned body was turned twice.
 
 ### Changed
 - The top two bits of a tilemap cell are its flip, so a tileset has at most 16383 tiles, where it had 65535.
