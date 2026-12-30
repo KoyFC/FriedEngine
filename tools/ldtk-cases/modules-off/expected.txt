@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0: left out 1 component of physics2d, which pc does not use

@@ -1,0 +1,71 @@
+{
+	"Level_0": {
+		"name": "Level_0",
+		"version": 3,
+		"objects": [
+			{
+				"name": "Level_0",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-Level_0",
+				"children": [
+					{
+						"name": "Walls",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Walls-1",
+						"components": [
+							{
+								"tileWidth": 8,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "0 0 0 0\n4 0 0 0\n0 0 0 0",
+								"priority": -2,
+								"mapWidth": 4,
+								"tileHeight": 8,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 3
+							}
+						]
+					},
+					{
+						"name": "Rules",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Rules-1",
+						"components": [
+							{
+								"tileWidth": 8,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "2 16387 0 0\n0 0 0 0\n0 0 0 0",
+								"priority": -1,
+								"mapWidth": 4,
+								"tileHeight": 8,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 3
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

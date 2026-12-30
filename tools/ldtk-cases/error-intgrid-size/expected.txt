@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0, layer Walls: "intGridCsv" does not have a value for each cell of the layer

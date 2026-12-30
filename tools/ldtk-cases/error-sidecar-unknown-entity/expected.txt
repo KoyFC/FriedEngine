@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: scenes/world.ldtk.import: entities: "Hero" is not an entity of the project: they are Player, Coin

@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0, layer Ground: 3 tiles are not a whole tile of the picture of Tiles, so left out

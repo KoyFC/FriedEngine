@@ -1,0 +1,17 @@
+{
+	"jsonVersion": "1.5.3",
+	"externalLevels": false,
+	"defs": {
+		"tilesets": [{"uid": 1, "identifier": "Tiles", "relPath": "../tiles.png", "tileGridSize": 8, "spacing": 0, "padding": 0, "pxWid": 32, "pxHei": 16}],
+		"layers": [
+			{
+				"identifier": "Walls",
+				"__type": "IntGrid",
+				"intGridValues": [{"value": 1, "identifier": "stone"}, {"value": 2, "identifier": "water"}, {"value": 3, "identifier": null}]
+			}
+		],
+		"entities": []
+	},
+	"levels": [{"identifier": "Level_0", "iid": "iid-Level_0", "layerInstances": []}],
+	"worlds": []
+}

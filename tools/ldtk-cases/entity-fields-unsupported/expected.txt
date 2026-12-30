@@ -1,0 +1,6 @@
+fried_import: scenes/world.ldtk: level Level_0, entity Prefab, field path: fields of the type Array<Point> are not supported, so the field is left out (and 1 more like it)
+fried_import: scenes/world.ldtk: level Level_0, entity Prefab, field door: fields of the type EntityRef are not supported, so the field is left out (and 1 more like it)
+fried_import: scenes/world.ldtk: level Level_0, entity Prefab, field target: fields of the type Point are not supported, so the field is left out (and 1 more like it)
+fried_import: scenes/world.ldtk: level Level_0, entity Prefab, field icon: fields of the type Tile are not supported, so the field is left out (and 1 more like it)
+fried_import: scenes/world.ldtk: level Level_0, entity Prefab, field type: "type" is what names the component in a scene file, so the field is left out (and 1 more like it)
+fried_import: scenes/world.ldtk: level Level_0, entity Prefab, field file: the file ../../secret.txt is outside assets/, so the field is left out (and 1 more like it)

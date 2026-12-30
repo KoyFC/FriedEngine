@@ -1,0 +1,2 @@
+solid:
+  Walls: {collisionLayer: 1}

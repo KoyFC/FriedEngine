@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: the level name "../up" cannot be the name of a file

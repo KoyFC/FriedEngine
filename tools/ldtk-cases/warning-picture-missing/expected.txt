@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0, layer Ground: the picture art/tiles.png of the tileset Tiles does not exist, so the layer is left out

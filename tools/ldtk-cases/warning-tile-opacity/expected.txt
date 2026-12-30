@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level A, layer Ground: 3 tiles have partial opacity, which is not supported, so drawn opaque (counted over 2 layers, the first of which is this one)

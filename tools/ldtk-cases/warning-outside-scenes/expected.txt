@@ -1,0 +1,1 @@
+fried_import: levels/world.ldtk: not under scenes/, so it is not converted

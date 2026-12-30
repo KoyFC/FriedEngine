@@ -1,0 +1,47 @@
+{
+	"jsonVersion": "1.5.3",
+	"externalLevels": false,
+	"defs": {
+		"tilesets": [{"uid": 1, "identifier": "Tiles", "relPath": "../tiles.png", "tileGridSize": 8, "spacing": 0, "padding": 0, "pxWid": 32, "pxHei": 16}],
+		"layers": [],
+		"entities": [{"identifier": "Player"}, {"identifier": "Crate"}, {"identifier": "Flag"}]
+	},
+	"levels": [
+		{
+			"identifier": "Level_0",
+			"iid": "iid-Level_0",
+			"layerInstances": [
+				{
+					"__identifier": "Things",
+					"__type": "Entities",
+					"__cWid": 4,
+					"__cHei": 3,
+					"__gridSize": 8,
+					"__opacity": 1,
+					"__pxTotalOffsetX": 10,
+					"__pxTotalOffsetY": 20,
+					"__tilesetDefUid": 1,
+					"iid": "iid-Things",
+					"visible": true,
+					"gridTiles": [],
+					"autoLayerTiles": [],
+					"entityInstances": [
+						{
+							"__identifier": "Player",
+							"iid": "e1",
+							"px": [32, 48],
+							"width": 16,
+							"height": 16,
+							"__pivot": [0.5, 1],
+							"fieldInstances": [{"__identifier": "speed", "__type": "Float", "__value": 90}]
+						},
+						{"__identifier": "Crate", "iid": "e2", "px": [8, 8], "width": 32, "height": 24, "__pivot": [1, 0.5], "fieldInstances": []},
+						{"__identifier": "Flag", "iid": "e3", "px": [5, 6], "width": 3, "height": 3, "__pivot": [0.5, 0.5], "fieldInstances": []}
+					],
+					"intGridCsv": []
+				}
+			]
+		}
+	],
+	"worlds": []
+}

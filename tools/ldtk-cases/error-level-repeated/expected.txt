@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: two levels are named Level_0

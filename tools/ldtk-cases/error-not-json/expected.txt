@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: 4:1: a ',' or ']' is missing

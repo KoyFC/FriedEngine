@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0: scenes/world/Level_0.ldtkl:1:20: this collection is not closed

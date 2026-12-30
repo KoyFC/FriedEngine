@@ -1,0 +1,51 @@
+{
+	"Level_0": {
+		"name": "Level_0",
+		"version": 3,
+		"objects": [
+			{
+				"name": "Level_0",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-Level_0",
+				"children": [
+					{
+						"transform": {
+							"x": 34,
+							"y": 52
+						},
+						"id": "e1",
+						"instance": "hero",
+						"components": [
+							{
+								"type": "Hero",
+								"speed": 90
+							}
+						]
+					},
+					{
+						"transform": {
+							"x": -14,
+							"y": 16,
+							"type": "Transform2D"
+						},
+						"id": "e2",
+						"instance": "Crate"
+					},
+					{
+						"transform": {
+							"x": 13.5,
+							"y": 24.5,
+							"type": "Transform2D"
+						},
+						"id": "e3",
+						"instance": "flag"
+					}
+				]
+			}
+		]
+	}
+}

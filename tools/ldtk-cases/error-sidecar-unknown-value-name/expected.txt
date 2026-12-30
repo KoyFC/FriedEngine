@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: scenes/world.ldtk.import: solid: Walls has no value "lava": its values are 1 (stone), 2 (water), 3

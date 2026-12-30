@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: LDtk JSON version 1.6.0 is newer than 1.5, which this converter was written for

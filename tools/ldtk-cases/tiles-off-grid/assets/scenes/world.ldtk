@@ -1,0 +1,42 @@
+{
+	"jsonVersion": "1.5.3",
+	"externalLevels": false,
+	"defs": {
+		"tilesets": [{"uid": 1, "identifier": "Tiles", "relPath": "../tiles.png", "tileGridSize": 8, "spacing": 0, "padding": 0, "pxWid": 32, "pxHei": 16}],
+		"layers": [],
+		"entities": []
+	},
+	"levels": [
+		{
+			"identifier": "Level_0",
+			"iid": "iid-Level_0",
+			"layerInstances": [
+				{
+					"__identifier": "Ground",
+					"__type": "AutoLayer",
+					"__cWid": 4,
+					"__cHei": 3,
+					"__gridSize": 8,
+					"__opacity": 1,
+					"__pxTotalOffsetX": 0,
+					"__pxTotalOffsetY": 0,
+					"__tilesetDefUid": 1,
+					"iid": "iid-Ground",
+					"visible": true,
+					"gridTiles": [],
+					"autoLayerTiles": [
+						{"px": [0, 8], "src": [0, 0], "f": 0, "a": 1},
+						{"px": [8, 8], "src": [0, 0], "f": 0, "a": 1},
+						{"px": [4, 6], "src": [8, 0], "f": 0, "a": 1},
+						{"px": [-8, -3], "src": [16, 0], "f": 0, "a": 1},
+						{"px": [0, 16], "src": [24, 0], "f": 0, "a": 1},
+						{"px": [34, 16], "src": [0, 8], "f": 0, "a": 1}
+					],
+					"entityInstances": [],
+					"intGridCsv": []
+				}
+			]
+		}
+	],
+	"worlds": []
+}

@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0, layer Ground: opacity is not supported, so the layer is drawn opaque

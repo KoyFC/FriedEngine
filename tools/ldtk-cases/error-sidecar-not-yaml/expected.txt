@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: scenes/world.ldtk.import:1:8: this collection is not closed

@@ -1,0 +1,2 @@
+fried_import: scenes/Prefab.scene.yaml:the scene Prefab has 2 top-level objects, and a scene has exactly one root object: put them under a new root object, which the editor does when it opens the file
+fried_import: scenes/world.ldtk: level Level_0, entity Prefab: the scene Prefab does not have exactly one root object, so the entity is left out

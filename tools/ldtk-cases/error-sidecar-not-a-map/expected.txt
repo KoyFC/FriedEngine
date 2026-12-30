@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: scenes/world.ldtk.import: the file is not a map

@@ -1,0 +1,2 @@
+solid:
+  Walls: {values: [stone, 3], collisionLayer: 4}

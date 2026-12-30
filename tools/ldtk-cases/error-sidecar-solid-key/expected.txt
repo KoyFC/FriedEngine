@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: scenes/world.ldtk.import: solid: Walls: unknown key "layer": the keys are values, collisionLayer

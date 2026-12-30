@@ -1,0 +1,3 @@
+entities:
+  Player: {prefab: hero, component: Hero}
+  Flag: {prefab: flag}

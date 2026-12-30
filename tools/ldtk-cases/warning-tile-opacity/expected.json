@@ -1,0 +1,88 @@
+{
+	"B": {
+		"name": "B",
+		"version": 3,
+		"objects": [
+			{
+				"name": "B",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-B",
+				"children": [
+					{
+						"name": "Ground",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-1",
+						"components": [
+							{
+								"tileWidth": 8,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "1 1 0 0\n0 0 0 0\n0 0 0 0",
+								"priority": -1,
+								"mapWidth": 4,
+								"tileHeight": 8,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 3
+							}
+						]
+					}
+				]
+			}
+		]
+	},
+	"A": {
+		"name": "A",
+		"version": 3,
+		"objects": [
+			{
+				"name": "A",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-A",
+				"children": [
+					{
+						"name": "Ground",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-1",
+						"components": [
+							{
+								"tileWidth": 8,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "1 0 0 0\n0 0 0 0\n0 0 0 0",
+								"priority": -1,
+								"mapWidth": 4,
+								"tileHeight": 8,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 3
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

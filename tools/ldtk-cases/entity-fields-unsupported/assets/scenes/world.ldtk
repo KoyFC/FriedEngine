@@ -1,0 +1,70 @@
+{
+	"jsonVersion": "1.5.3",
+	"externalLevels": false,
+	"defs": {
+		"tilesets": [{"uid": 1, "identifier": "Tiles", "relPath": "../tiles.png", "tileGridSize": 8, "spacing": 0, "padding": 0, "pxWid": 32, "pxHei": 16}],
+		"layers": [],
+		"entities": [{"identifier": "Prefab"}]
+	},
+	"levels": [
+		{
+			"identifier": "Level_0",
+			"iid": "iid-Level_0",
+			"layerInstances": [
+				{
+					"__identifier": "Things",
+					"__type": "Entities",
+					"__cWid": 4,
+					"__cHei": 3,
+					"__gridSize": 8,
+					"__opacity": 1,
+					"__pxTotalOffsetX": 0,
+					"__pxTotalOffsetY": 0,
+					"__tilesetDefUid": 1,
+					"iid": "iid-Things",
+					"visible": true,
+					"gridTiles": [],
+					"autoLayerTiles": [],
+					"entityInstances": [
+						{
+							"__identifier": "Prefab",
+							"iid": "e0",
+							"px": [0, 0],
+							"width": 16,
+							"height": 16,
+							"__pivot": [0, 0],
+							"fieldInstances": [
+								{"__identifier": "path", "__type": "Array<Point>", "__value": []},
+								{"__identifier": "door", "__type": "EntityRef", "__value": {"entityIid": "x"}},
+								{"__identifier": "target", "__type": "Point", "__value": {"cx": 1, "cy": 2}},
+								{"__identifier": "icon", "__type": "Tile", "__value": {"x": 0}},
+								{"__identifier": "type", "__type": "String", "__value": "x"},
+								{"__identifier": "file", "__type": "FilePath", "__value": "../../secret.txt"},
+								{"__identifier": "count", "__type": "Int", "__value": 1}
+							]
+						},
+						{
+							"__identifier": "Prefab",
+							"iid": "e1",
+							"px": [0, 0],
+							"width": 16,
+							"height": 16,
+							"__pivot": [0, 0],
+							"fieldInstances": [
+								{"__identifier": "path", "__type": "Array<Point>", "__value": []},
+								{"__identifier": "door", "__type": "EntityRef", "__value": {"entityIid": "x"}},
+								{"__identifier": "target", "__type": "Point", "__value": {"cx": 1, "cy": 2}},
+								{"__identifier": "icon", "__type": "Tile", "__value": {"x": 0}},
+								{"__identifier": "type", "__type": "String", "__value": "x"},
+								{"__identifier": "file", "__type": "FilePath", "__value": "../../secret.txt"},
+								{"__identifier": "count", "__type": "Int", "__value": 1}
+							]
+						}
+					],
+					"intGridCsv": []
+				}
+			]
+		}
+	],
+	"worlds": []
+}

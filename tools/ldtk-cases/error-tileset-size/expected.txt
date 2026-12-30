@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: the tileset Tiles has a tile size, spacing or padding that no picture can have

@@ -1,0 +1,47 @@
+{
+	"Level_0": {
+		"name": "Level_0",
+		"version": 3,
+		"objects": [
+			{
+				"name": "Level_0",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-Level_0",
+				"children": [
+					{
+						"transform": {
+							"x": 0,
+							"y": 0
+						},
+						"id": "e0",
+						"instance": "Prefab",
+						"components": [
+							{
+								"count": 1,
+								"type": "Prefab"
+							}
+						]
+					},
+					{
+						"transform": {
+							"x": 0,
+							"y": 0
+						},
+						"id": "e1",
+						"instance": "Prefab",
+						"components": [
+							{
+								"count": 1,
+								"type": "Prefab"
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

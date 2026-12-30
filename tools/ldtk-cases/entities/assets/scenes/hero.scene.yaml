@@ -1,0 +1,6 @@
+version: 3
+name: hero
+objects:
+  - id: root
+    transform: {type: Transform2D}
+    components: [{type: Hero}]

@@ -1,0 +1,305 @@
+{
+	"Level_0": {
+		"name": "Level_0",
+		"version": 3,
+		"objects": [
+			{
+				"name": "Level_0",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-Level_0",
+				"children": [
+					{
+						"name": "Ground",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-1",
+						"components": [
+							{
+								"tileWidth": 16,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "1 0 0 0 0 0",
+								"priority": -11,
+								"mapWidth": 6,
+								"tileHeight": 16,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 1
+							}
+						]
+					},
+					{
+						"name": "Ground 2",
+						"transform": {
+							"x": 8,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-2",
+						"components": [
+							{
+								"tileWidth": 16,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "1 0 0 0 0 0",
+								"priority": -10,
+								"mapWidth": 6,
+								"tileHeight": 16,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 1
+							}
+						]
+					},
+					{
+						"name": "Ground 3",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-3",
+						"components": [
+							{
+								"tileWidth": 16,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "0 1 0 0 0 0",
+								"priority": -9,
+								"mapWidth": 6,
+								"tileHeight": 16,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 1
+							}
+						]
+					},
+					{
+						"name": "Ground 4",
+						"transform": {
+							"x": 8,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-4",
+						"components": [
+							{
+								"tileWidth": 16,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "0 1 0 0 0 0",
+								"priority": -8,
+								"mapWidth": 6,
+								"tileHeight": 16,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 1
+							}
+						]
+					},
+					{
+						"name": "Ground 5",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-5",
+						"components": [
+							{
+								"tileWidth": 16,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "0 0 1 0 0 0",
+								"priority": -7,
+								"mapWidth": 6,
+								"tileHeight": 16,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 1
+							}
+						]
+					},
+					{
+						"name": "Ground 6",
+						"transform": {
+							"x": 8,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-6",
+						"components": [
+							{
+								"tileWidth": 16,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "0 0 1 0 0 0",
+								"priority": -6,
+								"mapWidth": 6,
+								"tileHeight": 16,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 1
+							}
+						]
+					},
+					{
+						"name": "Ground 7",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-7",
+						"components": [
+							{
+								"tileWidth": 16,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "0 0 0 1 0 0",
+								"priority": -5,
+								"mapWidth": 6,
+								"tileHeight": 16,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 1
+							}
+						]
+					},
+					{
+						"name": "Ground 8",
+						"transform": {
+							"x": 8,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-8",
+						"components": [
+							{
+								"tileWidth": 16,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "0 0 0 1 0 0",
+								"priority": -4,
+								"mapWidth": 6,
+								"tileHeight": 16,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 1
+							}
+						]
+					},
+					{
+						"name": "Ground 9",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-9",
+						"components": [
+							{
+								"tileWidth": 16,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "0 0 0 0 1 0",
+								"priority": -3,
+								"mapWidth": 6,
+								"tileHeight": 16,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 1
+							}
+						]
+					},
+					{
+						"name": "Ground 10",
+						"transform": {
+							"x": 8,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-10",
+						"components": [
+							{
+								"tileWidth": 16,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "0 0 0 0 1 0",
+								"priority": -2,
+								"mapWidth": 6,
+								"tileHeight": 16,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 1
+							}
+						]
+					},
+					{
+						"name": "Ground 11",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-11",
+						"components": [
+							{
+								"tileWidth": 16,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "0 0 0 0 0 1",
+								"priority": -1,
+								"mapWidth": 6,
+								"tileHeight": 16,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 1
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

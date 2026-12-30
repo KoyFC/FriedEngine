@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: the level menu has the same name as the scene file scenes/menu.scene.yaml

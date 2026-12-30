@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0: "externalRelPath" is missing or is not text

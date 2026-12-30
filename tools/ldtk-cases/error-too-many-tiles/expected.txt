@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0, layer Ground: the tileset Tiles has 16384 tiles, and a Tilemap has at most 16383

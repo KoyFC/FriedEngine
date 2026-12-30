@@ -1,0 +1,2 @@
+fried_import: scenes/world.ldtk: level Level_0, entity Panel: the root of the scene Panel has a RectTransform, which an entity cannot place, so the entity is left out
+fried_import: scenes/world.ldtk: level Level_0, entity Box: the root of the scene Box has a Transform3D, which an entity cannot place, so the entity is left out

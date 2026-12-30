@@ -1,0 +1,2 @@
+entities:
+  Coin: {prefab: 3}

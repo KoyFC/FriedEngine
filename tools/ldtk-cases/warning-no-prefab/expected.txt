@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0, entity Coin: there is no scene file scenes/Coin.scene.yaml or scenes/Coin.scene.json to instance, so the entity is left out (and 2 more like it)

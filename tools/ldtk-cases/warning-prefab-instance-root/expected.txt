@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0, entity Prefab: the root of the scene Prefab is itself an instance, which cannot be instanced, so the entity is left out

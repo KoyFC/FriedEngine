@@ -1,0 +1,5 @@
+version: 3
+name: Box
+objects:
+  - id: root
+    transform: {type: Transform3D}

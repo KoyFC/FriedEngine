@@ -1,0 +1,5 @@
+-cp ../../src
+-cp ../yaml-corpus
+-cp .
+-main LdtkCasesTest
+--interp

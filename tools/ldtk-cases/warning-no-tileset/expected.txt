@@ -1,0 +1,2 @@
+fried_import: scenes/world.ldtk: level Level_0, layer Other: the layer has no tileset, so it is left out
+fried_import: scenes/world.ldtk: level Level_0, layer Ground: the layer has no tileset, so it is left out

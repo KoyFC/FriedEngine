@@ -1,0 +1,5 @@
+version: 3
+name: Panel
+objects:
+  - id: root
+    transform: {type: RectTransform}

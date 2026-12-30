@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0, layer Things: opacity is not supported, so the entities are drawn opaque

@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: scenes/world.ldtk.import: entities: Coin: unknown key "scene": the keys are component, prefab

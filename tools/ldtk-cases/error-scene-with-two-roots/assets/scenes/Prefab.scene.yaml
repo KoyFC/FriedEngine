@@ -1,0 +1,6 @@
+version: 3
+name: Prefab
+objects:
+  - id: root
+    transform: {type: Transform2D}
+  - {id: other}

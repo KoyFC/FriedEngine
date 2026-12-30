@@ -1,0 +1,50 @@
+{
+	"B": {
+		"name": "B",
+		"version": 3,
+		"objects": [
+			{
+				"name": "B",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-B",
+				"children": []
+			}
+		]
+	},
+	"C": {
+		"name": "C",
+		"version": 3,
+		"objects": [
+			{
+				"name": "C",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-C",
+				"children": []
+			}
+		]
+	},
+	"A": {
+		"name": "A",
+		"version": 3,
+		"objects": [
+			{
+				"name": "A",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-A",
+				"children": []
+			}
+		]
+	}
+}

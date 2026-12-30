@@ -1,0 +1,96 @@
+{
+	"jsonVersion": "1.5.3",
+	"externalLevels": false,
+	"defs": {
+		"tilesets": [{"uid": 1, "identifier": "Tiles", "relPath": "../tiles.png", "tileGridSize": 8, "spacing": 0, "padding": 0, "pxWid": 32, "pxHei": 16}],
+		"layers": [],
+		"entities": [{"identifier": "Prefab"}]
+	},
+	"levels": [
+		{
+			"identifier": "Level_0",
+			"iid": "iid-Level_0",
+			"layerInstances": [
+				{
+					"__identifier": "Sky",
+					"__type": "Tiles",
+					"__cWid": 4,
+					"__cHei": 3,
+					"__gridSize": 8,
+					"__opacity": 1,
+					"__pxTotalOffsetX": 0,
+					"__pxTotalOffsetY": 0,
+					"__tilesetDefUid": 1,
+					"iid": "iid-Sky",
+					"visible": true,
+					"gridTiles": [{"px": [0, 0], "src": [8, 0], "f": 0, "a": 1}],
+					"autoLayerTiles": [],
+					"entityInstances": [],
+					"intGridCsv": []
+				},
+				{
+					"__identifier": "Things",
+					"__type": "Entities",
+					"__cWid": 4,
+					"__cHei": 3,
+					"__gridSize": 8,
+					"__opacity": 1,
+					"__pxTotalOffsetX": 0,
+					"__pxTotalOffsetY": 0,
+					"__tilesetDefUid": 1,
+					"iid": "iid-Things",
+					"visible": true,
+					"gridTiles": [],
+					"autoLayerTiles": [],
+					"entityInstances": [
+						{
+							"__identifier": "Prefab",
+							"iid": "iid-Prefab",
+							"px": [8, 8],
+							"width": 16,
+							"height": 16,
+							"__pivot": [0, 0],
+							"fieldInstances": []
+						}
+					],
+					"intGridCsv": []
+				},
+				{
+					"__identifier": "Ground",
+					"__type": "Tiles",
+					"__cWid": 4,
+					"__cHei": 3,
+					"__gridSize": 8,
+					"__opacity": 1,
+					"__pxTotalOffsetX": 0,
+					"__pxTotalOffsetY": 0,
+					"__tilesetDefUid": 1,
+					"iid": "iid-Ground",
+					"visible": true,
+					"gridTiles": [{"px": [0, 0], "src": [16, 0], "f": 0, "a": 1}],
+					"autoLayerTiles": [],
+					"entityInstances": [],
+					"intGridCsv": []
+				},
+				{
+					"__identifier": "Back",
+					"__type": "Tiles",
+					"__cWid": 4,
+					"__cHei": 3,
+					"__gridSize": 8,
+					"__opacity": 1,
+					"__pxTotalOffsetX": 0,
+					"__pxTotalOffsetY": 0,
+					"__tilesetDefUid": 1,
+					"iid": "iid-Back",
+					"visible": true,
+					"gridTiles": [{"px": [0, 0], "src": [24, 0], "f": 0, "a": 1}],
+					"autoLayerTiles": [],
+					"entityInstances": [],
+					"intGridCsv": []
+				}
+			]
+		}
+	],
+	"worlds": []
+}

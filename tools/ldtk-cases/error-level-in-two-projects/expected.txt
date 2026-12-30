@@ -1,0 +1,1 @@
+fried_import: scenes/b.ldtk: the level Cave has the same name as a level of scenes/a.ldtk

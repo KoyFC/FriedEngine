@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: this is not an LDtk project: it has no "jsonVersion"

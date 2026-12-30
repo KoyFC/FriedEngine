@@ -1,0 +1,2 @@
+entities:
+  Hero: {prefab: hero}

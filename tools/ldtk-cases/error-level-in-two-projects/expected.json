@@ -1,0 +1,18 @@
+{
+	"Cave": {
+		"name": "Cave",
+		"version": 3,
+		"objects": [
+			{
+				"name": "Cave",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-Cave",
+				"children": []
+			}
+		]
+	}
+}

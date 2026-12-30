@@ -1,0 +1,50 @@
+{
+	"Level_0": {
+		"name": "Level_0",
+		"version": 3,
+		"objects": [
+			{
+				"name": "Level_0",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-Level_0",
+				"children": [
+					{
+						"transform": {
+							"x": 0,
+							"y": 0
+						},
+						"id": "iid-Prefab",
+						"instance": "Prefab",
+						"components": [
+							{
+								"scale": 1.5,
+								"title": "Hello",
+								"isOpen": true,
+								"notes": "one\ntwo",
+								"picture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"count": 3,
+								"kind": "Big",
+								"tint": {
+									"g": 128,
+									"a": 255,
+									"b": 1,
+									"r": 255
+								},
+								"type": "Prefab",
+								"facing": "Left",
+								"speed": 2
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

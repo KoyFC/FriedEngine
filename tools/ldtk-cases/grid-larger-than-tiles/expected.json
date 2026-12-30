@@ -1,0 +1,45 @@
+{
+	"Level_0": {
+		"name": "Level_0",
+		"version": 3,
+		"objects": [
+			{
+				"name": "Level_0",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-Level_0",
+				"children": [
+					{
+						"name": "Ground",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-1",
+						"components": [
+							{
+								"tileWidth": 8,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "2 0 3 0 0 0\n0 0 0 0 0 0\n0 0 0 0 16388 0\n0 0 0 0 0 0",
+								"priority": -1,
+								"mapWidth": 6,
+								"tileHeight": 8,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 4
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

@@ -1,0 +1,4 @@
+version: 3
+name: Prefab
+objects:
+  - {id: root, instance: other}

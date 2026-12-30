@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0: cannot read its level file world/Level_0.ldtkl

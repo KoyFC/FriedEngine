@@ -1,0 +1,87 @@
+{
+	"Level_0": {
+		"name": "Level_0",
+		"version": 3,
+		"objects": [
+			{
+				"name": "Level_0",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-Level_0",
+				"children": [
+					{
+						"name": "Walls solid 1",
+						"transform": {
+							"x": 2,
+							"y": 3,
+							"type": "Transform2D"
+						},
+						"id": "iid-Walls-solid-1",
+						"components": [
+							{
+								"type": "Collider2D",
+								"height": 16,
+								"collisionLayer": 4,
+								"width": 24
+							}
+						]
+					},
+					{
+						"name": "Walls solid 2",
+						"transform": {
+							"x": 18,
+							"y": 19,
+							"type": "Transform2D"
+						},
+						"id": "iid-Walls-solid-2",
+						"components": [
+							{
+								"type": "Collider2D",
+								"height": 16,
+								"collisionLayer": 4,
+								"width": 16
+							}
+						]
+					},
+					{
+						"name": "Walls solid 3",
+						"transform": {
+							"x": 2,
+							"y": 27,
+							"type": "Transform2D"
+						},
+						"id": "iid-Walls-solid-3",
+						"components": [
+							{
+								"type": "Collider2D",
+								"height": 8,
+								"collisionLayer": 4,
+								"width": 8
+							}
+						]
+					},
+					{
+						"name": "Walls solid 4",
+						"transform": {
+							"x": 34,
+							"y": 27,
+							"type": "Transform2D"
+						},
+						"id": "iid-Walls-solid-4",
+						"components": [
+							{
+								"type": "Collider2D",
+								"height": 8,
+								"collisionLayer": 4,
+								"width": 8
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

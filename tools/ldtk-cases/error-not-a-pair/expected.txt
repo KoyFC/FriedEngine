@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0, layer Ground: "px" is not a pair of numbers

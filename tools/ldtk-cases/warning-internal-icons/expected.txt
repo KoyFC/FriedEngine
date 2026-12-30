@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0, layer Ground: the tileset Tiles is LDtk's internal icons, which are not a file of the project, so the layer is left out

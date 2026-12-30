@@ -1,0 +1,97 @@
+{
+	"Level_0": {
+		"name": "Level_0",
+		"version": 3,
+		"objects": [
+			{
+				"name": "Level_0",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-Level_0",
+				"children": [
+					{
+						"name": "Ground",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-1",
+						"components": [
+							{
+								"tileWidth": 8,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "1 2 0 0\n0 0 0 0\n0 0 0 0",
+								"priority": -3,
+								"mapWidth": 4,
+								"tileHeight": 8,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 3
+							}
+						]
+					},
+					{
+						"name": "Ground 2",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-2",
+						"components": [
+							{
+								"tileWidth": 8,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "3 5 0 0\n0 0 0 0\n0 0 0 0",
+								"priority": -2,
+								"mapWidth": 4,
+								"tileHeight": 8,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 3
+							}
+						]
+					},
+					{
+						"name": "Ground 3",
+						"transform": {
+							"x": 0,
+							"y": 0,
+							"type": "Transform2D"
+						},
+						"id": "iid-Ground-3",
+						"components": [
+							{
+								"tileWidth": 8,
+								"margin": 0,
+								"texture": {
+									"root": "game",
+									"path": "tiles.png"
+								},
+								"cells": "4 0 0 0\n0 0 0 0\n0 0 0 0",
+								"priority": -1,
+								"mapWidth": 4,
+								"tileHeight": 8,
+								"type": "Tilemap",
+								"spacing": 0,
+								"mapHeight": 3
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

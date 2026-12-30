@@ -1,0 +1,2 @@
+fried_import: scenes/Prefab.scene.yaml:1:10: this collection is not closed
+fried_import: scenes/world.ldtk: level Level_0, entity Prefab: scenes/Prefab.scene.yaml:1:10: this collection is not closed

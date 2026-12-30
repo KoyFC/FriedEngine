@@ -1,0 +1,63 @@
+{
+	"jsonVersion": "1.5.3",
+	"externalLevels": false,
+	"defs": {
+		"tilesets": [{"uid": 1, "identifier": "Tiles", "relPath": "../tiles.png", "tileGridSize": 8, "spacing": 0, "padding": 0, "pxWid": 32, "pxHei": 16}],
+		"layers": [],
+		"entities": [{"identifier": "Prefab"}, {"identifier": "Quiet"}]
+	},
+	"levels": [
+		{
+			"identifier": "Level_0",
+			"iid": "iid-Level_0",
+			"layerInstances": [
+				{
+					"__identifier": "Things",
+					"__type": "Entities",
+					"__cWid": 4,
+					"__cHei": 3,
+					"__gridSize": 8,
+					"__opacity": 1,
+					"__pxTotalOffsetX": 0,
+					"__pxTotalOffsetY": 0,
+					"__tilesetDefUid": 1,
+					"iid": "iid-Things",
+					"visible": true,
+					"gridTiles": [],
+					"autoLayerTiles": [],
+					"entityInstances": [
+						{
+							"__identifier": "Prefab",
+							"iid": "a",
+							"px": [0, 0],
+							"width": 16,
+							"height": 16,
+							"__pivot": [0, 0],
+							"fieldInstances": [{"__identifier": "speed", "__type": "Int", "__value": 1}]
+						},
+						{
+							"__identifier": "Prefab",
+							"iid": "b",
+							"px": [8, 0],
+							"width": 16,
+							"height": 16,
+							"__pivot": [0, 0],
+							"fieldInstances": [{"__identifier": "speed", "__type": "Int", "__value": 2}]
+						},
+						{
+							"__identifier": "Quiet",
+							"iid": "iid-Quiet",
+							"px": [0, 0],
+							"width": 16,
+							"height": 16,
+							"__pivot": [0, 0],
+							"fieldInstances": []
+						}
+					],
+					"intGridCsv": []
+				}
+			]
+		}
+	],
+	"worlds": []
+}

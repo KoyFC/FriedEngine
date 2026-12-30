@@ -1,0 +1,5 @@
+version: 3
+name: other
+objects:
+  - id: root
+    transform: {type: Transform2D}

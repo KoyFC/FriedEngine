@@ -1,0 +1,1 @@
+fried_import: scenes/world.ldtk: level Level_0, entity Prefab: the root of the scene Prefab has no component Prefab, so the fields of the entity are not written (and 1 more like it)

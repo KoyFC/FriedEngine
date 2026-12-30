@@ -1,0 +1,34 @@
+{
+	"First": {
+		"name": "First",
+		"version": 3,
+		"objects": [
+			{
+				"name": "First",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-First",
+				"children": []
+			}
+		]
+	},
+	"Second": {
+		"name": "Second",
+		"version": 3,
+		"objects": [
+			{
+				"name": "Second",
+				"transform": {
+					"x": 0,
+					"y": 0,
+					"type": "Transform2D"
+				},
+				"id": "iid-Second",
+				"children": []
+			}
+		]
+	}
+}
