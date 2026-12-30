@@ -121,6 +121,29 @@ class Transform3D extends Transform {
 		}
 	}
 
+	// The same with a world turn too, a matrix as Rotation makes it.
+	function placeTurnedInWorld(atX:Float, atY:Float, atZ:Float, turn:Array<Float>):Void {
+		placeInWorld(atX, atY, atZ);
+		var local = turn;
+		var p = parent3D;
+		if (!isParentPlain()) {
+			Rotation.toMatrix(p.wrx, p.wry, p.wrz, inverseTurn);
+			for (row in 0...3) {
+				for (column in row + 1...3) {
+					var swapped = inverseTurn[row * 3 + column];
+					inverseTurn[row * 3 + column] = inverseTurn[column * 3 + row];
+					inverseTurn[column * 3 + row] = swapped;
+				}
+			}
+			Rotation.multiply(inverseTurn, turn, worldTurn);
+			local = worldTurn;
+		}
+		Rotation.toAngles(local, angles);
+		rotationX = angles[0];
+		rotationY = angles[1];
+		rotationZ = angles[2];
+	}
+
 	override function parentChanged():Void {
 		super.parentChanged();
 		parent3D = Std.downcast(parent, Transform3D);

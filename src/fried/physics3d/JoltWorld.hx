@@ -9,9 +9,7 @@ import fried.physics2d.BodyType;
 
 // The Jolt world of a scene, which holds the bodies and colliders of the scene the way the kinematic world holds them in lists. Each fixed step it gives the world what the game changed, steps it, collects the contacts and writes the bodies back to their objects. Positions are in meters on both sides, and angles are degrees outside and radians inside.
 //
-// The parents of a body are taken as not turned or scaled, which is all the kinematic backend does too.
-//
-// A collider is a body in Jolt. One with a Body3D is the shape of that body, and one without is a static body made where the collider is when it starts, which does not follow the object if it moves.
+// A collider is a body in Jolt. One with a Body3D is the shape of that body, and one without is a static body made where the collider is when it starts, which does not follow the object if it moves. A body is given and read back at its object's world position and rotation, so a parent the game moves carries it.
 @:allow(fried.physics3d)
 class JoltWorld implements PhysicsBackend3D {
 	static inline var COLLISION_STEPS:Int = 1;
@@ -33,7 +31,6 @@ class JoltWorld implements PhysicsBackend3D {
 	var material:Array<Float64> = [for (_ in 0...6) 0.0];
 	var turn:Array<Float64> = [for (_ in 0...9) 0.0];
 	var matrix:Array<Float> = [for (_ in 0...9) 0.0];
-	var angles:Array<Float> = [0.0, 0.0, 0.0];
 
 	public function new() {
 		world = JoltNative.worldCreate(Project.physics3dGravityX(), Project.physics3dGravityY(), Project.physics3dGravityZ());
@@ -51,18 +48,13 @@ class JoltWorld implements PhysicsBackend3D {
 		var collider = body.collider;
 		fillShape(collider, target);
 		fillMaterial(collider);
-		writeTurn(target.rotationX, target.rotationY, target.rotationZ);
+		writeTurn(target.worldRotationX, target.worldRotationY, target.worldRotationZ);
 		body.handle = JoltNative.bodyCreate(world, cast body.bodyType, target.worldX, target.worldY, target.worldZ, cpp.Pointer.ofArray(turn).raw,
 			cpp.Pointer.ofArray(shapeValues).raw, cpp.Pointer.ofArray(material).raw);
 		if (body.handle < 0) {
 			return;
 		}
-		body.lastX = target.x;
-		body.lastY = target.y;
-		body.lastZ = target.z;
-		body.lastRotationX = target.rotationX;
-		body.lastRotationY = target.rotationY;
-		body.lastRotationZ = target.rotationZ;
+		readBack(body);
 		body.wasOn = body.isOn;
 		setOptions(body);
 		JoltNative.bodySetVelocity(body.handle, body.velocityX, body.velocityY, body.velocityZ, body.angularVelocityX * DEGREES_TO_RADIANS,
@@ -124,6 +116,10 @@ class JoltWorld implements PhysicsBackend3D {
 
 	function buildStatic(collider:Collider3D):Void {
 		var place = collider.place;
+		// A shape scaled to nothing has no volume.
+		if (place.worldScaleX == 0.0 || place.worldScaleY == 0.0 || place.worldScaleZ == 0.0) {
+			return;
+		}
 		fillShape(collider, place);
 		fillMaterial(collider);
 		writeTurn(place.worldRotationX, place.worldRotationY, place.worldRotationZ);
@@ -149,9 +145,32 @@ class JoltWorld implements PhysicsBackend3D {
 		shapeValues[2] = Math.abs(collider.sizeY * place.worldScaleY);
 		shapeValues[3] = Math.abs(collider.sizeZ * place.worldScaleZ);
 		var isOwn = origin == place;
-		shapeValues[4] = (isOwn ? 0.0 : place.worldX - origin.worldX) + collider.centerX * place.worldScaleX;
-		shapeValues[5] = (isOwn ? 0.0 : place.worldY - origin.worldY) + collider.centerY * place.worldScaleY;
-		shapeValues[6] = (isOwn ? 0.0 : place.worldZ - origin.worldZ) + collider.centerZ * place.worldScaleZ;
+		var offsetX = isOwn ? 0.0 : place.worldX - origin.worldX;
+		var offsetY = isOwn ? 0.0 : place.worldY - origin.worldY;
+		var offsetZ = isOwn ? 0.0 : place.worldZ - origin.worldZ;
+		// The offset is given in the body's own frame, which turns with the body.
+		if (!isOwn && (origin.worldRotationX != 0.0 || origin.worldRotationY != 0.0 || origin.worldRotationZ != 0.0)) {
+			Rotation.toMatrix(origin.worldRotationX, origin.worldRotationY, origin.worldRotationZ, matrix);
+			var alongX = matrix[0] * offsetX + matrix[3] * offsetY + matrix[6] * offsetZ;
+			var alongY = matrix[1] * offsetX + matrix[4] * offsetY + matrix[7] * offsetZ;
+			offsetZ = matrix[2] * offsetX + matrix[5] * offsetY + matrix[8] * offsetZ;
+			offsetX = alongX;
+			offsetY = alongY;
+		}
+		shapeValues[4] = offsetX + collider.centerX * place.worldScaleX;
+		shapeValues[5] = offsetY + collider.centerY * place.worldScaleY;
+		shapeValues[6] = offsetZ + collider.centerZ * place.worldScaleZ;
+	}
+
+	// What the object stores is rounded, so what the next step compares against is read back from it.
+	function readBack(body:Body3D):Void {
+		var target = body.target;
+		body.lastX = target.worldX;
+		body.lastY = target.worldY;
+		body.lastZ = target.worldZ;
+		body.lastRotationX = target.worldRotationX;
+		body.lastRotationY = target.worldRotationY;
+		body.lastRotationZ = target.worldRotationZ;
 	}
 
 	// The turn of the angles in `turn`, as the native layer reads it.
@@ -218,9 +237,9 @@ class JoltWorld implements PhysicsBackend3D {
 			return;
 		}
 		var target = body.target;
-		if (target.x != body.lastX || target.y != body.lastY || target.z != body.lastZ || target.rotationX != body.lastRotationX
-			|| target.rotationY != body.lastRotationY || target.rotationZ != body.lastRotationZ) {
-			writeTurn(target.rotationX, target.rotationY, target.rotationZ);
+		if (target.worldX != body.lastX || target.worldY != body.lastY || target.worldZ != body.lastZ || target.worldRotationX != body.lastRotationX
+			|| target.worldRotationY != body.lastRotationY || target.worldRotationZ != body.lastRotationZ) {
+			writeTurn(target.worldRotationX, target.worldRotationY, target.worldRotationZ);
 			JoltNative.bodySetTransform(body.handle, target.worldX, target.worldY, target.worldZ, cpp.Pointer.ofArray(turn).raw);
 		}
 		if (body.bodyType != BodyType.Static) {
@@ -238,17 +257,8 @@ class JoltWorld implements PhysicsBackend3D {
 		for (index in 0...9) {
 			matrix[index] = transform[3 + index];
 		}
-		Rotation.toAngles(matrix, angles);
-		var target = body.target;
-		var parentX = target.worldX - target.x;
-		var parentY = target.worldY - target.y;
-		var parentZ = target.worldZ - target.z;
-		target.x = body.lastX = transform[0] - parentX;
-		target.y = body.lastY = transform[1] - parentY;
-		target.z = body.lastZ = transform[2] - parentZ;
-		target.rotationX = body.lastRotationX = angles[0];
-		target.rotationY = body.lastRotationY = angles[1];
-		target.rotationZ = body.lastRotationZ = angles[2];
+		body.target.placeTurnedInWorld(transform[0], transform[1], transform[2], matrix);
+		readBack(body);
 		JoltNative.bodyGetVelocity(body.handle, cpp.Pointer.ofArray(velocity).raw);
 		body.velocityX = velocity[0];
 		body.velocityY = velocity[1];

@@ -36,7 +36,7 @@ class Body3D extends Component {
 	var collider:Collider3D;
 	var world:PhysicsBackend3D;
 
-	// Where a rigid body world keeps the body: its handle, and what the object was last given or read back.
+	// Where a rigid body world keeps the body: its handle, and the world position and rotation the object was last read back at.
 	var handle:Int = -1;
 	var lastX:Float;
 	var lastY:Float;

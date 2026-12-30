@@ -32,6 +32,8 @@ A body has one collider, the one on its object or on its first child. `gravitySc
 
 A kinematic body is made a dynamic one in Jolt that gravity does not pull and that only moves, since a Jolt kinematic body would go through static colliders.
 
+A body goes to Jolt at its object's world position and rotation and comes back through the position, rotation and scale of its parents, so a parent the game moves or turns carries the bodies under it. Shapes are only made with their collider: a solid with no `Body3D` stays where it was made and a new scale leaves every shape its size. A collider on a child of a body is placed in the body's frame, but the child's own turn relative to the body is not given to the shape. Under a parent scale of 0 on an axis the object keeps its own value there, a solid with no `Body3D` gets no shape, and the shape of a body is 1 mm thick on that axis.
+
 ## The step and layers
 
 `physics3d.gravity` in `project.fried` is in meters a second squared, `[0, -9.81, 0]` by default. In each fixed step the scene gives the world what the game changed, steps it once, collects the contacts and writes positions and rotation back to the `Transform3D`. Jolt runs on one thread and without fused multiply-adds, so a step is repeatable.
