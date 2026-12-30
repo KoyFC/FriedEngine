@@ -48,13 +48,13 @@ class Box2DWorld implements PhysicsBackend2D {
 			return;
 		}
 		var target = body.target;
-		body.handle = Box2DNative.bodyCreate(world, cast(body.bodyType == BodyType.Kinematic ? BodyType.Dynamic : body.bodyType, Int), target.x / pixelsPerMeter, target.y / pixelsPerMeter, target.rotation * DEGREES_TO_RADIANS);
+		body.handle = Box2DNative.bodyCreate(world, cast(body.bodyType == BodyType.Kinematic ? BodyType.Dynamic : body.bodyType, Int), target.worldX / pixelsPerMeter, target.worldY / pixelsPerMeter, target.worldRotation * DEGREES_TO_RADIANS);
 		if (body.handle < 0) {
 			return;
 		}
-		body.lastX = target.x;
-		body.lastY = target.y;
-		body.lastRotation = target.rotation;
+		body.lastX = target.worldX;
+		body.lastY = target.worldY;
+		body.lastRotation = target.worldRotation;
 		body.wasOn = body.isOn;
 		setOptions(body);
 		Box2DNative.bodySetVelocity(body.handle, body.velocityX / pixelsPerMeter, body.velocityY / pixelsPerMeter, body.angularVelocity * DEGREES_TO_RADIANS);
@@ -116,7 +116,8 @@ class Box2DWorld implements PhysicsBackend2D {
 		var place = collider.place;
 		var body = collider.body;
 		var handle = body != null ? body.handle : staticBody;
-		if (handle < 0) {
+		// A shape scaled to nothing has no area, which Box2D turns into NaN.
+		if (handle < 0 || place.worldScaleX == 0 || place.worldScaleY == 0) {
 			return;
 		}
 		var originX = body != null ? body.target.worldX : 0.0;
@@ -125,6 +126,13 @@ class Box2DWorld implements PhysicsBackend2D {
 		var height = Math.abs(collider.height * place.worldScaleY);
 		var left = place.worldX - originX;
 		var top = place.worldY - originY;
+		// Shapes are given in the body's own frame, which turns with the body.
+		var turn:Float = body != null ? body.target.worldRotation * DEGREES_TO_RADIANS : 0.0;
+		if (turn != 0.0) {
+			var turnedLeft = left * Math.cos(turn) + top * Math.sin(turn);
+			top = top * Math.cos(turn) - left * Math.sin(turn);
+			left = turnedLeft;
+		}
 		var scale = pixelsPerMeter;
 		material[0] = collider.density;
 		material[1] = collider.friction;
@@ -220,8 +228,8 @@ class Box2DWorld implements PhysicsBackend2D {
 			return;
 		}
 		var target = body.target;
-		if (target.x != body.lastX || target.y != body.lastY || target.rotation != body.lastRotation) {
-			Box2DNative.bodySetTransform(body.handle, target.x / pixelsPerMeter, target.y / pixelsPerMeter, target.rotation * DEGREES_TO_RADIANS);
+		if (target.worldX != body.lastX || target.worldY != body.lastY || target.worldRotation != body.lastRotation) {
+			Box2DNative.bodySetTransform(body.handle, target.worldX / pixelsPerMeter, target.worldY / pixelsPerMeter, target.worldRotation * DEGREES_TO_RADIANS);
 		}
 		if (body.bodyType != BodyType.Static) {
 			Box2DNative.bodySetVelocity(body.handle, body.velocityX / pixelsPerMeter, body.velocityY / pixelsPerMeter, body.angularVelocity * DEGREES_TO_RADIANS);
@@ -236,12 +244,11 @@ class Box2DWorld implements PhysicsBackend2D {
 		var raw = cpp.Pointer.ofArray(values).raw;
 		Box2DNative.bodyGetTransform(body.handle, raw);
 		var target = body.target;
-		body.lastX = values[0] * pixelsPerMeter;
-		body.lastY = values[1] * pixelsPerMeter;
-		body.lastRotation = values[2] * RADIANS_TO_DEGREES;
-		target.x = body.lastX;
-		target.y = body.lastY;
-		target.rotation = body.lastRotation;
+		target.placeInWorld(values[0] * pixelsPerMeter, values[1] * pixelsPerMeter, values[2] * RADIANS_TO_DEGREES);
+		// Read back, since what the object stores is rounded and the next step compares against it.
+		body.lastX = target.worldX;
+		body.lastY = target.worldY;
+		body.lastRotation = target.worldRotation;
 		Box2DNative.bodyGetVelocity(body.handle, raw);
 		body.velocityX = values[0] * pixelsPerMeter;
 		body.velocityY = values[1] * pixelsPerMeter;

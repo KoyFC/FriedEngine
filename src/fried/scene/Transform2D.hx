@@ -52,6 +52,37 @@ class Transform2D extends Transform {
 		scaleY = scale;
 	}
 
+	// The opposite of the world values: sets the position and rotation that put this transform there under its parents. A position along an axis a parent has scaled to nothing stays as it is, since no value would move it.
+	function placeInWorld(atX:Float, atY:Float, turned:Float):Void {
+		var p = parentItem;
+		if (p == null) {
+			x = atX;
+			y = atY;
+			rotation = turned;
+			return;
+		}
+		var offsetX:Float = atX - p.worldX;
+		var offsetY:Float = atY - p.worldY;
+		var parentTurn = p.worldRotation;
+		var parentScaleX = p.worldScaleX;
+		var parentScaleY = p.worldScaleY;
+		if (parentTurn != ZERO) {
+			var radians = parentTurn * DEGREES_TO_RADIANS;
+			var cosine = Math.cos(radians);
+			var sine = Math.sin(radians);
+			var turnedX = offsetX * cosine + offsetY * sine;
+			offsetY = offsetY * cosine - offsetX * sine;
+			offsetX = turnedX;
+		}
+		if (parentScaleX != ZERO) {
+			x = parentScaleX == ONE ? offsetX : offsetX / parentScaleX;
+		}
+		if (parentScaleY != ZERO) {
+			y = parentScaleY == ONE ? offsetY : offsetY / parentScaleY;
+		}
+		rotation = turned - parentTurn;
+	}
+
 	override function isPlaced2D():Bool {
 		return true;
 	}
