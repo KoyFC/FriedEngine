@@ -15,6 +15,7 @@ import fried.scene.Transform2D;
 import fried.scene.Transform3D;
 import fried.scene.serialization.ComponentRegistry;
 import fried.scene.serialization.FieldCodec;
+import fried.scene.serialization.LdtkLevels;
 import fried.scene.serialization.ResourceRegistry;
 import fried.scene.Prefab;
 import fried.scene.PlatformList;
@@ -244,6 +245,9 @@ class EditorPlayer {
 		switch (message.type) {
 			case "schema":
 				connection.send({type: "schema", classes: describeClasses(), modules: fried.Modules.describe(), resources: describeResources(), inputNames: fried.input.InputNames.describe()});
+			case "levels":
+				var converted = LdtkLevels.all();
+				connection.send({type: "levels", levels: converted.levels, errors: converted.errors});
 			case "load":
 				load(message.scene, message.viewWidth, message.viewHeight);
 				connection.send({type: "loaded"});
