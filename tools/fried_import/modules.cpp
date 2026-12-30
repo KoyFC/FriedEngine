@@ -1,6 +1,6 @@
 #include "modules.h"
 
-#include "yaml.h"
+#include "data/yaml.h"
 
 #include <fstream>
 #include <map>

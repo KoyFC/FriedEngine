@@ -12,7 +12,7 @@
 #include "import_settings.h"
 #include "lz10.h"
 #include "platform/lz10.h"
-#include "yaml.h"
+#include "data/yaml.h"
 #include "model/model_convert.h"
 #include "migrate_scenes.h"
 #include "modules.h"

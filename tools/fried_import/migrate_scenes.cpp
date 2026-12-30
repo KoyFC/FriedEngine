@@ -1,6 +1,6 @@
 #include "migrate_scenes.h"
 
-#include "yaml.h"
+#include "data/yaml.h"
 
 #include <algorithm>
 #include <cmath>

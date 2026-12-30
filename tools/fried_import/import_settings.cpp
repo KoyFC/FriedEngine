@@ -1,6 +1,6 @@
 #include "import_settings.h"
 
-#include "yaml.h"
+#include "data/yaml.h"
 
 namespace fried_import
 {
