@@ -24,7 +24,21 @@ class UsedTypes {
 				walk(data, cached);
 			}
 		}
+		addLevelTypes(cached);
 		return cached;
+	}
+
+	// Asked for every time, since a level may have changed since a compilation server read the scenes. The prefabs a level's entities instance are scene files of the same folder, so their types are already there.
+	static function addLevelTypes(names:Map<String, Bool>):Void {
+		for (project in LdtkProjects.list()) {
+			if (project.levels.length > 0) {
+				names.set("Tilemap", true);
+				names.set("Transform2D", true);
+				if (project.hasSolids) {
+					names.set("Collider2D", true);
+				}
+			}
+		}
 	}
 
 	static function walk(value:Dynamic, names:Map<String, Bool>):Void {

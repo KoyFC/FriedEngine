@@ -3,6 +3,7 @@ package fried;
 import haxe.macro.Expr;
 #if macro
 import haxe.macro.Context;
+import fried.scene.serialization.LdtkProjects;
 #end
 
 class Project {
@@ -96,9 +97,17 @@ class Project {
 		return text == "" ? macro {} : macro fried.input.InputMaps.load(haxe.Json.parse($v{text}));
 	}
 
-	// The names of the scene files in assets/scenes, which is how the engine finds scenes without listing a folder on a console.
+	// The names of the scene files in assets/scenes and of the LDtk levels under it, which is how the engine finds scenes without listing a folder on a console. The levels go last, so a project with no startScene still opens with a scene file.
 	public static macro function sceneNames():ExprOf<Array<String>> {
-		return macro $v{[for (file in sceneFiles()) file.name]};
+		var names = [for (file in sceneFiles()) file.name];
+		for (project in LdtkProjects.list()) {
+			for (level in project.levels) {
+				if (names.indexOf(level) < 0) {
+					names.push(level);
+				}
+			}
+		}
+		return macro $v{names};
 	}
 
 	#if macro
@@ -141,10 +150,14 @@ class Project {
 		return names;
 	}
 
+	public static function scenesDirectory():String {
+		read();
+		return haxe.io.Path.join([haxe.io.Path.directory(filePath), "assets", "scenes"]);
+	}
+
 	// The scene files of assets/scenes with the name of the scene each holds, sorted by name.
 	public static function sceneFiles():Array<{name:String, path:String}> {
-		read();
-		var directory = haxe.io.Path.join([haxe.io.Path.directory(filePath), "assets", "scenes"]);
+		var directory = scenesDirectory();
 		var files:Array<{name:String, path:String}> = [];
 		if (sys.FileSystem.exists(directory)) {
 			for (entry in sys.FileSystem.readDirectory(directory)) {
