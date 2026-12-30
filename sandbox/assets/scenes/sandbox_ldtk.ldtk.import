@@ -1,0 +1,4 @@
+solid:
+  Walls: {values: [stone], collisionLayer: 1}
+entities:
+  Player: {prefab: player}
