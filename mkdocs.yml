@@ -58,6 +58,7 @@ nav:
       - architecture/game-objects.md
       - architecture/draw-queue.md
       - architecture/tilemaps.md
+      - architecture/ldtk.md
       - architecture/text.md
       - architecture/ui-documents.md
       - architecture/cameras.md
