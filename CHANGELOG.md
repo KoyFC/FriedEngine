@@ -10,6 +10,7 @@ All notable changes to Fried Engine are written here, newest version first.
 ## vX.Y.Z
 
 ### Added
+- Levels made in LDtk, `assets/scenes/**/*.ldtk`, become a scene each when the game is built: tile layers as `Tilemap`s, chosen IntGrid values as colliders, and entities as instances of scene files with their fields. See [LDtk levels](https://koyfc.github.io/FriedEngine/architecture/ldtk/).
 - A `Tilemap` cell can flip its tile: add `Tilemap.FLIP_X`, `FLIP_Y` or both to its number. `Tilemap` also has `spacing` and `margin`, for a tileset with gaps between and around its tiles. See [Tilemaps](https://koyfc.github.io/FriedEngine/architecture/tilemaps/).
 - A project can bring its own C++: `fried_add_game()` includes `native/native.cmake` when the project has one. See [A project's own C++](https://koyfc.github.io/FriedEngine/architecture/project-native/).
 - `fried.App.run()`, the whole `main` of a program without scenes: the window, a layer of its own, a second one for the bottom screen of a 3DS or DS if it gives one, drawing only when needed, and the shutdown. See [Writing an app](https://koyfc.github.io/FriedEngine/architecture/apps/).
