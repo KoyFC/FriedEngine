@@ -3,7 +3,8 @@
 // Writes the assets of a folder into another as a platform wants them. A file
 // with a sidecar, "sprite.png.import", is converted as the sidecar says for
 // that platform, and every other file is copied. Sidecars are not copied. A
-// file that is already as new as what it comes from is left alone, and
+// file that is already as new as what it comes from is left alone, each level of
+// an LDtk project under scenes/ becomes a scene (native/ldtk), and
 // whatever is left in the destination that no longer comes from anything is
 // removed.
 #include "audio_import.h"
@@ -13,6 +14,7 @@
 #include "lz10.h"
 #include "platform/lz10.h"
 #include "data/yaml.h"
+#include "ldtk/ldtk_convert.h"
 #include "model/model_convert.h"
 #include "migrate_scenes.h"
 #include "modules.h"
@@ -156,6 +158,24 @@ void compressForPlatform(const std::string &platform, int rule, const std::strin
     *bytes = std::move(packed);
 }
 
+// The .fscene of the data of a scene, without the components the platform leaves out, compressed as scenes are.
+bool compileSceneData(const std::string &platform, const std::string &source, const std::string &name, const fs::path &destination, fried_import::Value *scene,
+                      const fried_import::ModuleFilter &modules, CompressionTotals *totals, std::vector<unsigned char> *bytes, std::string *error)
+{
+    std::map<std::string, int> leftOut;
+    fried_import::removeLeftOutComponents(scene, modules, &leftOut);
+    for (const auto &[owner, count] : leftOut)
+    {
+        std::cerr << "fried_import: " << source << ": left out " << count << " component" << (count == 1 ? "" : "s") << " of " << owner << ", which " << modules.platform() << " does not use\n";
+    }
+    if (!fried_import::compileScene(*scene, name, bytes, error))
+    {
+        return false;
+    }
+    compressForPlatform(platform, 0, ".fscene", destination.filename(), bytes, totals);
+    return true;
+}
+
 bool compileSceneFile(const std::string &platform, const fs::path &source, const std::string &name, const fs::path &destination, CompressionTotals *totals,
                       const fried_import::ModuleFilter &modules)
 {
@@ -171,22 +191,11 @@ bool compileSceneFile(const std::string &platform, const fs::path &source, const
     fried_import::Value scene;
     std::string error;
     std::vector<unsigned char> bytes;
-    bool isParsed = fried_import::parseYaml(text.str(), &scene, &error);
-    if (isParsed)
-    {
-        std::map<std::string, int> leftOut;
-        fried_import::removeLeftOutComponents(&scene, modules, &leftOut);
-        for (const auto &[owner, count] : leftOut)
-        {
-            std::cerr << "fried_import: " << source.string() << ": left out " << count << " component" << (count == 1 ? "" : "s") << " of " << owner << ", which " << modules.platform() << " does not use\n";
-        }
-    }
-    if (!isParsed || !fried_import::compileScene(scene, name, &bytes, &error))
+    if (!fried_import::parseYaml(text.str(), &scene, &error) || !compileSceneData(platform, source.string(), name, destination, &scene, modules, totals, &bytes, &error))
     {
         std::cerr << "fried_import: " << source.string() << ":" << error << "\n";
         return false;
     }
-    compressForPlatform(platform, 0, ".fscene", destination.filename(), &bytes, totals);
     return writeFile(destination, bytes);
 }
 
@@ -343,6 +352,87 @@ int runProjectJson(const std::string &input, const std::string &output, const st
     return writeFile(output, bytes) ? 0 : 1;
 }
 
+class AssetFiles : public fried_ldtk::Files
+{
+public:
+    explicit AssetFiles(fs::path root) : m_root(std::move(root))
+    {
+    }
+
+    bool exists(const std::string &path) const override
+    {
+        std::error_code ignored;
+        return fs::is_regular_file(m_root / path, ignored);
+    }
+
+    bool read(const std::string &path, std::string *text) const override
+    {
+        std::vector<unsigned char> bytes;
+        if (!exists(path) || !readFile(m_root / path, &bytes))
+        {
+            return false;
+        }
+        text->assign(bytes.begin(), bytes.end());
+        return true;
+    }
+
+private:
+    fs::path m_root;
+};
+
+// Writes a scene for each level of the projects, only where it changes what is there: what a level comes from is not one file whose date could be compared.
+int convertLdtkProjects(const std::string &platform, const fs::path &input, const fs::path &output, const std::vector<std::string> &projects,
+                        const fried_import::ModuleFilter &modules, CompressionTotals *totals, std::set<fs::path> *expected)
+{
+    AssetFiles files(input);
+    std::map<std::string, std::string> levelOwners;
+    int failures = 0;
+    for (const std::string &project : projects)
+    {
+        std::string source = (input / project).string();
+        std::string text;
+        fried_ldtk::Result result;
+        if (!files.read(project, &text))
+        {
+            std::cerr << "fried_import: cannot read " << source << "\n";
+            ++failures;
+            continue;
+        }
+        bool isConverted = fried_ldtk::convert(project, text, files, &levelOwners, &result);
+        for (const std::string &warning : result.m_warnings)
+        {
+            std::cerr << "fried_import: " << source << ": " << warning << "\n";
+        }
+        for (const std::string &error : result.m_errors)
+        {
+            std::cerr << "fried_import: " << source << ": " << error << "\n";
+        }
+        if (!isConverted)
+        {
+            ++failures;
+            continue;
+        }
+        for (fried_ldtk::Scene &scene : result.m_scenes)
+        {
+            fs::path destination = output / "scenes" / (scene.m_name + ".fscene");
+            expected->insert(destination.lexically_normal());
+            std::vector<unsigned char> bytes, existing;
+            std::string error;
+            if (!compileSceneData(platform, source + ": level " + scene.m_name, scene.m_name, destination, &scene.m_data, modules, totals, &bytes, &error))
+            {
+                std::cerr << "fried_import: " << source << ": level " << scene.m_name << ": " << error << "\n";
+                ++failures;
+            }
+            else if ((!readFile(destination, &existing) || existing != bytes) && !writeFile(destination, bytes))
+            {
+                std::cerr << "fried_import: cannot write " << destination.string() << "\n";
+                ++failures;
+            }
+        }
+    }
+    return failures;
+}
+
 int runCheckLz(const std::string &path)
 {
     std::vector<unsigned char> bytes, unpacked;
@@ -412,6 +502,7 @@ int main(int argc, char **argv)
     std::set<fs::path> expected;
     CompressionTotals totals;
     std::map<std::string, int> leftOutAssets;
+    std::vector<std::string> ldtkProjects;
     int failures = 0;
     std::error_code error;
     for (const fs::directory_entry &entry : fs::recursive_directory_iterator(input, error))
@@ -421,6 +512,23 @@ int main(int argc, char **argv)
             continue;
         }
         fs::path relative = fs::relative(entry.path(), input);
+        std::string fileType = lowerExtension(entry.path());
+        if (fileType == ".ldtk" || fileType == ".ldtkl")
+        {
+            // LDtk's own copies of a project are in a backups folder.
+            if (fileType == ".ldtk" && std::find(relative.begin(), relative.end(), fs::path("backups")) == relative.end())
+            {
+                if (*relative.begin() == fs::path("scenes"))
+                {
+                    ldtkProjects.push_back(relative.generic_string());
+                }
+                else
+                {
+                    std::cerr << "fried_import: " << entry.path().string() << ": not under scenes/, so it is not converted\n";
+                }
+            }
+            continue;
+        }
         std::string leftOutBy = modules.leavesOutAsset(relative.generic_string());
         if (!leftOutBy.empty())
         {
@@ -578,6 +686,9 @@ int main(int argc, char **argv)
             ++failures;
         }
     }
+
+    std::sort(ldtkProjects.begin(), ldtkProjects.end());
+    failures += convertLdtkProjects(platform, input, output, ldtkProjects, modules, &totals, &expected);
 
     for (const auto &[reason, count] : leftOutAssets)
     {
