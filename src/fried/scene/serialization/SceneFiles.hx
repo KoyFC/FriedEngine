@@ -5,7 +5,7 @@ import fried.io.Filesystem;
 import fried.io.Yaml;
 #end
 
-// Where a scene's data comes from. A game ships scenes compiled by tools/fried_import into `scenes/<name>.fscene`; the editor's player, which reads the project's own folder, and any build with -D fried_text_scenes read the YAML or JSON the scene is written in.
+// Where a scene's data comes from. A game ships scenes compiled by tools/fried_import into `scenes/<name>.fscene`; the editor's player, which reads the project's own folder, and any build with -D fried_text_scenes read the YAML or JSON the scene is written in. The editor's player also converts the LDtk levels.
 class SceneFiles {
 	public static inline var COMPILED_SUFFIX:String = ".fscene";
 	public static final SOURCE_SUFFIXES:Array<String> = [".scene.yaml", ".scene.json"];
@@ -31,6 +31,12 @@ class SceneFiles {
 			if (Filesystem.exists(path)) {
 				return parseText(path, 'scenes/$name$suffix');
 			}
+		}
+		#end
+		#if fried_editor
+		var level = LdtkLevels.find(name);
+		if (level != null) {
+			return level;
 		}
 		#end
 		return readCompiled(compiledPath(name));

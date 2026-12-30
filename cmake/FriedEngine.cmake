@@ -228,10 +228,12 @@ if(FRIED_CG50 OR NINTENDO_DS OR NINTENDO_3DS)
 endif()
 
 # A game on a desktop reads the models it is given as they come from other tools, which the asset import tool has not changed when the game is being edited. The rest only load what was imported.
+# The editor's player converts the LDtk levels of the project the same way, and no other program links that.
 if(VITA OR NINTENDO_SWITCH OR NINTENDO_3DS OR NINTENDO_DS OR FRIED_CG50 OR FRIED_WEB OR FRIED_ANDROID)
-    list(APPEND _fried_native_sources native/model/model_native_stub.cpp)
+    list(APPEND _fried_native_sources native/model/model_native_stub.cpp native/ldtk/ldtk_native_stub.cpp)
 else()
-    list(APPEND _fried_native_sources native/model/model_native.cpp native/model/model_convert.cpp)
+    list(APPEND _fried_native_sources native/model/model_native.cpp native/model/model_convert.cpp
+        native/ldtk/ldtk_native.cpp native/ldtk/ldtk_convert.cpp native/data/yaml.cpp)
 endif()
 list(APPEND _fried_native_sources
     native/last_error.cpp
