@@ -10,7 +10,7 @@ All notable changes to Fried Engine are written here, newest version first.
 ## vX.Y.Z
 
 ### Added
-- Levels made in LDtk, `assets/scenes/**/*.ldtk`, become a scene each when the game is built: tile layers as `Tilemap`s, chosen IntGrid values as colliders, and entities as instances of scene files with their fields. See [LDtk levels](https://koyfc.github.io/FriedEngine/architecture/ldtk/).
+- Levels made in LDtk, `assets/scenes/**/*.ldtk`, are scenes: the build compiles one from each, with tile layers as `Tilemap`s, chosen IntGrid values as colliders, and entities as instances of scene files with their fields, and a game loads or instances it by its name. The editor's player converts them as they are on disk and lists them to the editor. See [LDtk levels](https://koyfc.github.io/FriedEngine/architecture/ldtk/).
 - A `Tilemap` cell can flip its tile: add `Tilemap.FLIP_X`, `FLIP_Y` or both to its number. `Tilemap` also has `spacing` and `margin`, for a tileset with gaps between and around its tiles. See [Tilemaps](https://koyfc.github.io/FriedEngine/architecture/tilemaps/).
 - A project can bring its own C++: `fried_add_game()` includes `native/native.cmake` when the project has one. See [A project's own C++](https://koyfc.github.io/FriedEngine/architecture/project-native/).
 - `fried.App.run()`, the whole `main` of a program without scenes: the window, a layer of its own, a second one for the bottom screen of a 3DS or DS if it gives one, drawing only when needed, and the shutdown. See [Writing an app](https://koyfc.github.io/FriedEngine/architecture/apps/).
@@ -31,6 +31,7 @@ All notable changes to Fried Engine are written here, newest version first.
 - Each face of a `BoxMesh` shows the whole image, where it showed a third by a half of it.
 - The Vita build links with Box2D, which its relocations did not allow.
 - The sandbox's player went through the posts on Box2D, because its `Body2D` was on a sibling of its collider and not on its object.
+- On Box2D, a body under a moved, scaled or turned object, such as an entity of an instanced level or any body of an instanced scene, was put in the wrong place and went through the colliders around it. A collider on a child of a turned body was also turned twice, and one scaled to nothing made its body NaN.
 
 ### Changed
 - The top two bits of a tilemap cell are its flip, so a tileset has at most 16383 tiles, where it had 65535.
