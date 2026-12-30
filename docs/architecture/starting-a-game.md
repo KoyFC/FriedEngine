@@ -1,6 +1,6 @@
 # Starting a game
 
-`fried.Bootstrap.run()` is a whole `main` for a game made the editor's way: it opens a window of the size `display` in `project.fried` names, creates the renderer, registers the game's components and every file in `assets/scenes` under its file name, and loads the scene named by `startScene` (the first one, by name, when there is none). A game has no class of its own to start: what a scene file cannot hold is a component's `start()`, `update()` and `onDestroy()`, and what the whole game needs, such as a second window, music or a saved score, is a component in an autoload scene.
+`fried.Bootstrap.run()` is a whole `main` for a game made the editor's way: it opens a window of the size `display` in `project.fried` names, creates the renderer, registers the game's components, every scene file in `assets/scenes` under its file name and every level of the [LDtk](ldtk.md) files under it under the level's, and loads the scene named by `startScene` (the first scene file, by name, when there is none). A game has no class of its own to start: what a scene file cannot hold is a component's `start()`, `update()` and `onDestroy()`, and what the whole game needs, such as a second window, music or a saved score, is a component in an autoload scene.
 
 The components are the `@:serializable` classes in the game's `components` package, found by the macro `ComponentDiscovery`, so there is no list to keep. The size, scene names and start scene are read from `project.fried` at compile time, like `Project.name()`.
 

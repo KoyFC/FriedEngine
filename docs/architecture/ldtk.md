@@ -1,10 +1,40 @@
 # LDtk levels
 
-Levels made in [LDtk](https://ldtk.io/) become scenes when the game is built. The asset import tool (`tools/fried_import`) reads every `.ldtk` file under `assets/scenes/`, in any folder below it, and writes one compiled scene for each level, named as the level's identifier: the level `Cave` is `scenes/Cave.fscene`, wherever the project is, and loads like any other [scene file](scene-files.md). The `.ldtk` files, the `.ldtkl` files of a project that saves its levels separately and the sidecar are not shipped. Copies in a folder named `backups`, which is where LDtk keeps them, are ignored (a project that keeps its backups elsewhere under `assets/scenes/`, with LDtk's custom backup path, has its copies converted and fails on the repeated levels), and a `.ldtk` outside `assets/scenes/` is not converted, which the tool says.
+Levels made in [LDtk](https://ldtk.io/) become scenes when the game is built. The asset import tool (`tools/fried_import`) reads every `.ldtk` file under `assets/scenes/`, in any folder below it, and writes one compiled scene for each level, named as the level's identifier: the level `Cave` is `scenes/Cave.fscene`, wherever the project is, and is a scene like any other [scene file](scene-files.md) (see [Using a level](#using-a-level)). The `.ldtk` files, the `.ldtkl` files of a project that saves its levels separately and the sidecar are not shipped. Copies in a folder named `backups`, which is where LDtk keeps them, are ignored (a project that keeps its backups elsewhere under `assets/scenes/`, with LDtk's custom backup path, has its copies converted and fails on the repeated levels), and a `.ldtk` outside `assets/scenes/` is not converted, which the tool says.
 
 The converter is `native/ldtk/`, which takes text in and gives scenes, warnings and errors out, and reads other files through an interface the caller implements. Every project is converted on every build and a scene is written only when it changes, so a change of the project, a level file, the sidecar, a prefab or the modules of a platform arrives with the next build, and the scene of a level that is gone is removed.
 
 The JSON format versions read are 1.5 and, with a warning, later 1.x ones. A project with several worlds gives the levels of all of them.
+
+## Using a level
+
+A level's name is a scene name. `SceneManager.load("Cave")` loads it, `startScene` and `autoload` in `project.fried` take it, a scene file instances it with `{id: cave, instance: Cave, transform: {x: 320}}`, and code does with `Prefab.load("Cave").instantiate()`. A game with no `startScene` still opens with the first scene file, not with a level.
+
+A level on its own has no camera, so it is drawn with its top left corner at that of the screen, one level pixel to one of the view. A game that wants to frame it, or to put an interface over it, instances it in a scene file with a camera, as the sandbox's `sandbox_ldtk` does:
+
+```yaml
+version: 3
+name: Sandbox LDtk
+camera: camera
+objects:
+  - id: ldtk-root
+    children:
+      - id: camera
+        transform: {type: Transform2D, x: 64, y: 40}
+        components:
+          - {type: Camera, zoom: 5}
+      - {id: level, instance: Ldtk_Meadow}
+```
+
+The objects of a level, its entities among them, belong to the instance (see [Instancing a scene](scene-files.md#instancing-a-scene)): code reaches them from the components they carry, such as an entity's own `start()`, or with the instance's `getById()` and the `iid` LDtk gave each.
+
+The scenes a level needs are found while the game compiles: the macros read the name of every level and whether the sidecar has `solid` layers, so `Tilemap`, `Transform2D` and `Collider2D` are in a game that only its levels use them in (with `physics2d` off, `Collider2D` is left out as from any scene). The types of an entity's prefab are those of its scene file. A level added or renamed can be loaded by its name from the next compilation of the Haxe code.
+
+## What the editor shows
+
+The editor's player reads the project's own `assets/`, so it converts the levels itself, with the same converter as `fried_import`, each time a scene names one. A change of a `.ldtk`, a level file, the sidecar or a prefab is picked up the way a change of a scene or a prefab is: at the next load. Warnings and errors go to the player's log, and a project with errors gives none of its levels. An instance of a level in the open scene is shown as the one object it is.
+
+A level is never written back. Nothing in the player writes a scene or a project file, so what is changed in a level on screen stays in memory; a level is changed in LDtk. A scene file cannot take the name of a level, which the build refuses.
 
 ## The scene of a level
 
@@ -79,7 +109,6 @@ The path LDtk stores is relative to the project, and must lead to a picture insi
 - A tileset that is LDtk's internal icons has no file and its layers are left out.
 - Parallax, the background color and image of a level, level fields and entity sizes are not converted.
 - With the `physics2d` module off on a platform, the colliders are left out of its levels, with the notice other scenes get. The objects stay.
-- The scene types of a level are not yet found by the macros that register them, so a game cannot load one unless other scenes use the same types.
 
 ## Messages
 
