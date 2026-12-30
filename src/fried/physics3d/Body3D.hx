@@ -4,7 +4,7 @@ import fried.physics2d.BodyType;
 import fried.scene.Component;
 import fried.scene.Transform3D;
 
-// Moves its object under the 3D physics world of its scene. Its Collider3D is on the same object, or on its first child. A Static body does not move, a Kinematic one moves by its velocity and is stopped by the solids it meets, and a Dynamic one is pulled by gravity as well. A body whose collider is a trigger is never stopped. The object is moved in its own coordinates, which are the world's while its parent is not scaled or turned.
+// Moves its object under the 3D physics world of its scene. Its Collider3D is on the same object, or on its first child. A Static body does not move, a Kinematic one moves by its velocity and is stopped by the solids it meets, and a Dynamic one is pulled by gravity as well. A body whose collider is a trigger is never stopped. Velocity and gravity are world amounts, whatever turns or scales the parents.
 //
 // `contacts` holds what touches the body. The kinematic backend does not turn bodies and only reports the contacts of the last step; a rigid body backend (jolt) also turns them, bounces them and slides them with friction.
 @:serializable
@@ -45,6 +45,15 @@ class Body3D extends Component {
 	var lastRotationY:Float;
 	var lastRotationZ:Float;
 	var wasOn:Bool;
+
+	// For the kinematic world, under a parent that is turned or scaled: a position written to the object comes back rounded, so the body moves this one in the world and only writes it out. `seen` is what the object read back: any other value means it has been moved since.
+	var isHeld:Bool = false;
+	var heldX:Float;
+	var heldY:Float;
+	var heldZ:Float;
+	var seenX:Float;
+	var seenY:Float;
+	var seenZ:Float;
 
 	public function new(velocityX:Float = 0.0, velocityY:Float = 0.0, velocityZ:Float = 0.0) {
 		super();

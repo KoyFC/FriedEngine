@@ -1,5 +1,6 @@
 package fried.physics3d;
 
+import fried.graphics3d.Rotation;
 import fried.scene.Component;
 import fried.scene.Transform3D;
 
@@ -33,6 +34,11 @@ class Collider3D extends Component {
 	var world:PhysicsBackend3D;
 	var body:Body3D;
 	var handle:Int = -1;
+
+	// The body that moves it, once the kinematic world has had it keep its own position (see Body3D).
+	var holder:Null<Body3D>;
+
+	static var turnMatrix:Array<Float> = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 
 	// The box in the world, worked out by refreshBounds.
 	var minX:Float;
@@ -97,9 +103,31 @@ class Collider3D extends Component {
 		var halfX = Math.abs(sizeX * place.worldScaleX) * 0.5;
 		var halfY = Math.abs(sizeY * place.worldScaleY) * 0.5;
 		var halfZ = Math.abs(sizeZ * place.worldScaleZ) * 0.5;
-		var middleX = place.worldX + centerX * place.worldScaleX;
-		var middleY = place.worldY + centerY * place.worldScaleY;
-		var middleZ = place.worldZ + centerZ * place.worldScaleZ;
+		var originX = place.worldX;
+		var originY = place.worldY;
+		var originZ = place.worldZ;
+		var body = holder;
+		if (body != null && body.isHeld) {
+			var target = body.target;
+			// The box where the body holds its object, which what the object reads back is only close to. A child's offset is worked out from the object's turn and scale, as its transform would, and so is the same wherever the object is.
+			if (target.worldX == body.seenX && target.worldY == body.seenY && target.worldZ == body.seenZ) {
+				originX = body.heldX;
+				originY = body.heldY;
+				originZ = body.heldZ;
+				if (place != target) {
+					var offsetX = place.x * target.worldScaleX;
+					var offsetY = place.y * target.worldScaleY;
+					var offsetZ = place.z * target.worldScaleZ;
+					Rotation.toMatrix(target.worldRotationX, target.worldRotationY, target.worldRotationZ, turnMatrix);
+					originX = originX + turnMatrix[0] * offsetX + turnMatrix[1] * offsetY + turnMatrix[2] * offsetZ;
+					originY = originY + turnMatrix[3] * offsetX + turnMatrix[4] * offsetY + turnMatrix[5] * offsetZ;
+					originZ = originZ + turnMatrix[6] * offsetX + turnMatrix[7] * offsetY + turnMatrix[8] * offsetZ;
+				}
+			}
+		}
+		var middleX = originX + centerX * place.worldScaleX;
+		var middleY = originY + centerY * place.worldScaleY;
+		var middleZ = originZ + centerZ * place.worldScaleZ;
 		minX = middleX - halfX;
 		maxX = middleX + halfX;
 		minY = middleY - halfY;

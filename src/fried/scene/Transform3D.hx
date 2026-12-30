@@ -7,6 +7,7 @@ import fried.graphics3d.Rotation;
 // A 2D transform under it is placed as if it had no parent, since the plane of the screen is not part of the 3D world.
 @:serializable
 @:allow(fried.scene)
+@:allow(fried.physics3d)
 class Transform3D extends Transform {
 	public var x(default, set):Float;
 	public var y(default, set):Float;
@@ -40,6 +41,7 @@ class Transform3D extends Transform {
 	static var ownTurn:Array<Float> = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 	static var worldTurn:Array<Float> = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 	static var angles:Array<Float> = [0.0, 0.0, 0.0];
+	static var inverseTurn:Array<Float> = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 
 	public function new(x:Float = 0.0, y:Float = 0.0, z:Float = 0.0) {
 		super();
@@ -70,6 +72,53 @@ class Transform3D extends Transform {
 		scaleX = scale;
 		scaleY = scale;
 		scaleZ = scale;
+	}
+
+	// Whether no parent turns or scales this transform.
+	function isParentPlain():Bool {
+		var p = parent3D;
+		if (p == null) {
+			return true;
+		}
+		if (p.worldDirty) {
+			p.ensureWorld();
+		}
+		return p.hasPlainTurn;
+	}
+
+	function hasParentScaledAway():Bool {
+		var p = parent3D;
+		return p != null && (p.worldScaleX == 0.0 || p.worldScaleY == 0.0 || p.worldScaleZ == 0.0);
+	}
+
+	// The opposite of the world position: sets the position that puts this transform there under its parents. Along an axis a parent has scaled to nothing it stays as it is, since no value would move it.
+	function placeInWorld(atX:Float, atY:Float, atZ:Float):Void {
+		if (isParentPlain()) {
+			var parentX = worldX - x;
+			var parentY = worldY - y;
+			var parentZ = worldZ - z;
+			x = atX - parentX;
+			y = atY - parentY;
+			z = atZ - parentZ;
+			return;
+		}
+		var p = parent3D;
+		var offsetX = atX - p.worldX;
+		var offsetY = atY - p.worldY;
+		var offsetZ = atZ - p.worldZ;
+		Rotation.toMatrix(p.wrx, p.wry, p.wrz, inverseTurn);
+		var alongX = inverseTurn[0] * offsetX + inverseTurn[3] * offsetY + inverseTurn[6] * offsetZ;
+		var alongY = inverseTurn[1] * offsetX + inverseTurn[4] * offsetY + inverseTurn[7] * offsetZ;
+		var alongZ = inverseTurn[2] * offsetX + inverseTurn[5] * offsetY + inverseTurn[8] * offsetZ;
+		if (p.wsx != 0.0) {
+			x = alongX / p.wsx;
+		}
+		if (p.wsy != 0.0) {
+			y = alongY / p.wsy;
+		}
+		if (p.wsz != 0.0) {
+			z = alongZ / p.wsz;
+		}
 	}
 
 	override function parentChanged():Void {

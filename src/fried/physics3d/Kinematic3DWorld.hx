@@ -20,6 +20,7 @@ class Kinematic3DWorld implements PhysicsBackend3D {
 
 	public function removeBody(body:Body3D):Void {
 		bodies.remove(body);
+		body.isHeld = false;
 	}
 
 	public function addCollider(collider:Collider3D):Void {
@@ -56,27 +57,85 @@ class Kinematic3DWorld implements PhysicsBackend3D {
 			body.velocityZ += GRAVITY_Z * body.gravityScale * delta;
 		}
 		var target = body.target;
+		var isPlain = target.isParentPlain();
+		if (isPlain) {
+			body.isHeld = false;
+		} else {
+			hold(body);
+		}
 		var dx = body.velocityX * delta;
 		var dy = body.velocityY * delta;
 		var dz = body.velocityZ * delta;
 		if (body.collider.isTrigger) {
-			target.translate(dx, dy, dz);
+			if (isPlain) {
+				target.translate(dx, dy, dz);
+			} else {
+				body.heldX += dx;
+				body.heldY += dy;
+				body.heldZ += dz;
+				release(body);
+			}
 			collectOverlaps(body, false);
 			return;
 		}
 		if (dx != 0.0) {
-			target.x += dx;
-			body.isBlockedX = stopAgainstSolids(body, 0, dx > 0.0);
+			var isPositive = dx > 0.0;
+			if (isPlain) {
+				target.x += dx;
+			} else {
+				body.heldX += dx;
+			}
+			var depth = depthInto(body, 0, isPositive, isPlain);
+			body.isBlockedX = depth > 0.0;
+			if (body.isBlockedX) {
+				var back = isPositive ? -depth : depth;
+				if (isPlain) {
+					target.x += back;
+				} else {
+					body.heldX += back;
+				}
+			}
 		}
 		if (dy != 0.0) {
-			target.y += dy;
-			body.isBlockedY = stopAgainstSolids(body, 1, dy > 0.0);
+			var isPositive = dy > 0.0;
+			if (isPlain) {
+				target.y += dy;
+			} else {
+				body.heldY += dy;
+			}
+			var depth = depthInto(body, 1, isPositive, isPlain);
+			body.isBlockedY = depth > 0.0;
+			if (body.isBlockedY) {
+				var back = isPositive ? -depth : depth;
+				if (isPlain) {
+					target.y += back;
+				} else {
+					body.heldY += back;
+				}
+			}
 		}
 		if (dz != 0.0) {
-			target.z += dz;
-			body.isBlockedZ = stopAgainstSolids(body, 2, dz > 0.0);
+			var isPositive = dz > 0.0;
+			if (isPlain) {
+				target.z += dz;
+			} else {
+				body.heldZ += dz;
+			}
+			var depth = depthInto(body, 2, isPositive, isPlain);
+			body.isBlockedZ = depth > 0.0;
+			if (body.isBlockedZ) {
+				var back = isPositive ? -depth : depth;
+				if (isPlain) {
+					target.z += back;
+				} else {
+					body.heldZ += back;
+				}
+			}
 		}
 		collectOverlaps(body, true);
+		if (!isPlain && (dx != 0.0 || dy != 0.0 || dz != 0.0)) {
+			release(body);
+		}
 		if (isDynamic) {
 			if (body.isBlockedX) {
 				body.velocityX = 0.0;
@@ -90,17 +149,42 @@ class Kinematic3DWorld implements PhysicsBackend3D {
 		}
 	}
 
-	// Backs the object out of the deepest solid it ran into along an axis, which leaves it touching and not short of it.
-	function stopAgainstSolids(body:Body3D, axis:Int, isPositive:Bool):Bool {
+	function hold(body:Body3D):Void {
+		var target = body.target;
+		var atX = target.worldX;
+		var atY = target.worldY;
+		var atZ = target.worldZ;
+		if (!body.isHeld || atX != body.seenX || atY != body.seenY || atZ != body.seenZ) {
+			body.isHeld = true;
+			body.heldX = body.seenX = atX;
+			body.heldY = body.seenY = atY;
+			body.heldZ = body.seenZ = atZ;
+		}
+		body.collider.holder = body;
+	}
+
+	// Writes the held position to the object. An axis a parent has scaled to nothing takes no position, so there the body stays where the object is.
+	function release(body:Body3D):Void {
+		var target = body.target;
+		target.placeInWorld(body.heldX, body.heldY, body.heldZ);
+		body.seenX = target.worldX;
+		body.seenY = target.worldY;
+		body.seenZ = target.worldZ;
+		body.isHeld = !target.hasParentScaledAway();
+	}
+
+	// How deep the body is in the deepest solid it ran into along an axis. Backing out by that leaves it touching and not short of it. Under a turned or scaled parent, a solid it is only into across the axis by rounding is one it slides along.
+	function depthInto(body:Body3D, axis:Int, isPositive:Bool, isPlain:Bool):Float {
 		var collider = body.collider;
 		collider.refreshBounds();
+		var touch = isPlain ? 0.0 : rounding(collider);
 		var depth = 0.0;
 		for (other in colliders) {
 			if (!isCandidate(body, other) || other.isTrigger) {
 				continue;
 			}
 			other.refreshBounds();
-			if (!collider.overlapsBounds(other)) {
+			if (!collider.overlapsBounds(other) || (!isPlain && onlyTouches(collider, other, axis, touch))) {
 				continue;
 			}
 			var penetration = switch (axis) {
@@ -115,19 +199,21 @@ class Kinematic3DWorld implements PhysicsBackend3D {
 				body.contacts.push(other);
 			}
 		}
-		if (depth <= 0.0) {
-			return false;
-		}
-		var back = isPositive ? -depth : depth;
-		switch (axis) {
-			case 0:
-				body.target.x += back;
-			case 1:
-				body.target.y += back;
-			case _:
-				body.target.z += back;
-		}
-		return true;
+		return depth;
+	}
+
+	// How far into each other two boxes may be and only be touching, where positions have been through a turned or scaled parent: a few units in the last place of a Single, which the world's x and y are, at the body's farthest edge.
+	function rounding(collider:Collider3D):Float {
+		var farthest = Math.max(Math.abs(collider.minX), Math.abs(collider.maxX));
+		farthest = Math.max(farthest, Math.max(Math.abs(collider.minY), Math.abs(collider.maxY)));
+		farthest = Math.max(farthest, Math.max(Math.abs(collider.minZ), Math.abs(collider.maxZ)));
+		return 0.00001 + farthest / 1048576.0;
+	}
+
+	function onlyTouches(one:Collider3D, other:Collider3D, axis:Int, touch:Float):Bool {
+		return (axis != 0 && (one.maxX - other.minX <= touch || other.maxX - one.minX <= touch))
+			|| (axis != 1 && (one.maxY - other.minY <= touch || other.maxY - one.minY <= touch))
+			|| (axis != 2 && (one.maxZ - other.minZ <= touch || other.maxZ - one.minZ <= touch));
 	}
 
 	// What the body overlaps once it has moved: the triggers for a solid body, and everything for a trigger one.
