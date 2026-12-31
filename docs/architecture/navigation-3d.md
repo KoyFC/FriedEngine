@@ -1,6 +1,6 @@
 # 3D navigation
 
-The `navigation3d` [module](modules.md) finds paths over a navigation mesh made from the static 3D colliders of a scene. It is off unless a project chooses `recast`, which needs `physics3d`. It has the native part and the bake; the components `NavigationMesh3D` and `NavigationAgent3D` have no Haxe classes yet.
+The `navigation3d` [module](modules.md) finds paths over a navigation mesh made from the static 3D colliders of a scene. It is off unless a project chooses `recast`, which needs `physics3d`.
 
 ## Native part
 
@@ -31,3 +31,30 @@ What is baked is every `Collider3D` that is enabled, is not a trigger, has its `
 Walkable patches under 64 cells once shrunk by agentRadius are dropped, about 2.5 square meters at the defaults, so a very small platform counts as no floor.
 
 The scene is read every time, and the file written when what it is baked from changed. A scene with no floor gets a warning and no file, and a level too large for its cells fails the import. Recast is downloaded and built into the tool only when the project uses it.
+
+## In a game
+
+`NavigationMesh3D` goes on any object of the scene it covers, usually the root, with the fields above. A scene has one: the first in the order of the file. When it starts it loads the `.navmesh` named after the scene file that was loaded, so a mesh inside an instanced scene uses the file of the scene that instances it, and an additively loaded scene uses its own. It frees it when it leaves the scene. Without the file it warns once and every query finds nothing. A scene made with `Prefab.instantiate` alone has no file of its own.
+
+`Navigation3D` answers for a scene. Points are arrays of x, y and z, and results are written into the caller's arrays.
+
+```haxe
+var path:Array<Float> = [];
+var isPartial = Navigation3D.findPath(scene, [x, y, z], [toX, toY, toZ], path);
+Navigation3D.nearestPoint(scene, point, out);
+var isBlocked = Navigation3D.raycast(scene, from, to, out);
+```
+
+`NavigationAgent3D` has a `speed`, a `stoppingDistance`, `setDestination(x, y, z)`, `stop()`, `hasPath` and `isPathPartial`. `hasPath` stays false when there is no path, which includes a destination set before the mesh has loaded: set it from `update` rather than `start`. Points of the path count as reached within 5 cm, horizontally, and the agent stops within `stoppingDistance` plus that of the end.
+
+With a `Body3D` on its object the agent sets the horizontal velocity and leaves the vertical one to physics:
+
+- Use a `Dynamic` body with `fixedRotation` on ramps. A `Kinematic` one has no gravity, so what pushes it up a ramp is never undone.
+- A body does not step up. A mesh with a larger `maxClimb` than the body can roll over, a few centimeters for a capsule, sends it against edges such as the side of a ramp, where it stays with `hasPath` true. Lower `maxClimb`.
+- The built-in physics backend collides with unturned boxes, so ramps are not ramps there, and `agentRadius` has to cover the corners of the agent's box, 1.42 times its half width.
+
+Without a body it moves the `Transform3D` in the world and keeps the height above the floor it had when the path was found. Agents do not avoid each other.
+
+## Editor's player
+
+It reads no `.navmesh`: a mesh bakes from the colliders of the scene when it starts, by the rules of the import and into the same bytes (`NavigationSources` is the Haxe side of `tools/fried_import/navigation_bake.cpp`, and they change together). It keeps the result while the scene is the same.
