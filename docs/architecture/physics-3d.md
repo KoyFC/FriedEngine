@@ -16,7 +16,7 @@ Units are meters, degrees for the angles the components show, and the engine's a
 | `Kinematic` (default) | Moves by its velocity and is stopped by the solids it meets, sliding along them. Gravity does not pull it and it does not turn. |
 | `Dynamic` | Gravity pulls it, and it is stopped by what it meets. |
 
-A body has one collider, the one on its object or on its first child. `gravityScale`, `applyForce` and `applyImpulse` work on both backends. A body whose collider is a trigger is never stopped and sees everything its mask names. On the `kinematic` backend velocity and gravity are world amounts whatever turns or scales the parents, as in 2D: under such a parent the body keeps its own place in the world, two boxes into each other only by rounding are touching, and an axis a parent has scaled to nothing keeps the object's value. A collider's box never turns.
+A body has one collider, the one on its object or on its first child. `gravityScale`, `applyForce` and `applyImpulse` work on both backends. A body whose collider is a trigger is never stopped and sees everything its mask names. On the `kinematic` backend velocity and gravity are world amounts whatever turns or scales the parents, as in 2D: two boxes into each other only by rounding are touching, under such a parent the body keeps its own place in the world, and an axis a parent has scaled to nothing keeps the object's value. A collider's box never turns.
 
 ## What changes with the backend
 

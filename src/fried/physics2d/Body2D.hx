@@ -164,7 +164,7 @@ class Body2D extends Component {
 			}
 			collectOverlaps(nearby, false);
 		} else {
-			var touch = isPlain ? 0 : rounding();
+			var touch = rounding();
 			if (dx != ZERO) {
 				var isPositive = dx > ZERO;
 				if (isPlain) {
@@ -246,7 +246,7 @@ class Body2D extends Component {
 		collider.moved();
 	}
 
-	// How far two boxes may be into each other and only be touching, in units of a box, where positions have been through a turned or scaled parent: a few units in the last place of the body's farthest edge.
+	// How far two boxes may be into each other and only be touching, in units of a box, as positions are rounded: a few units in the last place of the body's farthest edge.
 	function rounding():Int {
 		var farthest = collider.boundsRight > -collider.boundsLeft ? collider.boundsRight : -collider.boundsLeft;
 		var down = collider.boundsBottom > -collider.boundsTop ? collider.boundsBottom : -collider.boundsTop;
@@ -274,8 +274,8 @@ class Body2D extends Component {
 				&& collider.boundsBottom > other.boundsTop)) {
 				continue;
 			}
-			if (touch > 0 && (isAxisX ? collider.boundsBottom - other.boundsTop <= touch || other.boundsBottom - collider.boundsTop <= touch
-				: collider.boundsRight - other.boundsLeft <= touch || other.boundsRight - collider.boundsLeft <= touch)) {
+			if (isAxisX ? collider.boundsBottom - other.boundsTop <= touch || other.boundsBottom - collider.boundsTop <= touch
+				: collider.boundsRight - other.boundsLeft <= touch || other.boundsRight - collider.boundsLeft <= touch) {
 				continue;
 			}
 			var penetration:Int;

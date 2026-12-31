@@ -85,7 +85,7 @@ class Kinematic3DWorld implements PhysicsBackend3D {
 			} else {
 				body.heldX += dx;
 			}
-			var depth = depthInto(body, 0, isPositive, isPlain);
+			var depth = depthInto(body, 0, isPositive);
 			body.isBlockedX = depth > 0.0;
 			if (body.isBlockedX) {
 				var back = isPositive ? -depth : depth;
@@ -103,7 +103,7 @@ class Kinematic3DWorld implements PhysicsBackend3D {
 			} else {
 				body.heldY += dy;
 			}
-			var depth = depthInto(body, 1, isPositive, isPlain);
+			var depth = depthInto(body, 1, isPositive);
 			body.isBlockedY = depth > 0.0;
 			if (body.isBlockedY) {
 				var back = isPositive ? -depth : depth;
@@ -121,7 +121,7 @@ class Kinematic3DWorld implements PhysicsBackend3D {
 			} else {
 				body.heldZ += dz;
 			}
-			var depth = depthInto(body, 2, isPositive, isPlain);
+			var depth = depthInto(body, 2, isPositive);
 			body.isBlockedZ = depth > 0.0;
 			if (body.isBlockedZ) {
 				var back = isPositive ? -depth : depth;
@@ -173,18 +173,18 @@ class Kinematic3DWorld implements PhysicsBackend3D {
 		body.isHeld = !target.hasParentScaledAway();
 	}
 
-	// How deep the body is in the deepest solid it ran into along an axis. Backing out by that leaves it touching and not short of it. Under a turned or scaled parent, a solid it is only into across the axis by rounding is one it slides along.
-	function depthInto(body:Body3D, axis:Int, isPositive:Bool, isPlain:Bool):Float {
+	// How deep the body is in the deepest solid it ran into along an axis. Backing out by that leaves it touching and not short of it. A solid it is only into across the axis by rounding is one it slides along.
+	function depthInto(body:Body3D, axis:Int, isPositive:Bool):Float {
 		var collider = body.collider;
 		collider.refreshBounds();
-		var touch = isPlain ? 0.0 : rounding(collider);
+		var touch = rounding(collider);
 		var depth = 0.0;
 		for (other in colliders) {
 			if (!isCandidate(body, other) || other.isTrigger) {
 				continue;
 			}
 			other.refreshBounds();
-			if (!collider.overlapsBounds(other) || (!isPlain && onlyTouches(collider, other, axis, touch))) {
+			if (!collider.overlapsBounds(other) || onlyTouches(collider, other, axis, touch)) {
 				continue;
 			}
 			var penetration = switch (axis) {
@@ -202,7 +202,7 @@ class Kinematic3DWorld implements PhysicsBackend3D {
 		return depth;
 	}
 
-	// How far into each other two boxes may be and only be touching, where positions have been through a turned or scaled parent: a few units in the last place of a Single, which the world's x and y are, at the body's farthest edge.
+	// How far into each other two boxes may be and only be touching, as positions are rounded: a few units in the last place of a Single, which the world's x and y are, at the body's farthest edge.
 	function rounding(collider:Collider3D):Float {
 		var farthest = Math.max(Math.abs(collider.minX), Math.abs(collider.maxX));
 		farthest = Math.max(farthest, Math.max(Math.abs(collider.minY), Math.abs(collider.maxY)));
