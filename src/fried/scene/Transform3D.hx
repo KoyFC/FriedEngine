@@ -8,6 +8,7 @@ import fried.graphics3d.Rotation;
 @:serializable
 @:allow(fried.scene)
 @:allow(fried.physics3d)
+@:allow(fried.navigation3d)
 class Transform3D extends Transform {
 	public var x(default, set):Float;
 	public var y(default, set):Float;
