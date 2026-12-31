@@ -10,6 +10,8 @@ All notable changes to Fried Engine are written here, newest version first.
 ## vX.Y.Z
 
 ### Added
+- A `navigation3d` module, off unless a project chooses `recast`: Recast Navigation 1.6.0 with a native API that loads a navigation mesh and finds paths, nearest points and ray hits over it. Its components have no Haxe classes yet.
+- `fried_import` bakes `scenes/<name>.navmesh` for every scene with a `NavigationMesh3D`, from its static 3D colliders.
 - Levels made in LDtk, `assets/scenes/**/*.ldtk`, are scenes: the build compiles one from each, with tile layers as `Tilemap`s, chosen IntGrid values as colliders, and entities as instances of scene files with their fields, and a game loads or instances it by its name. The editor's player converts them as they are on disk and lists them to the editor. See [LDtk levels](https://koyfc.github.io/FriedEngine/architecture/ldtk/).
 - A `Tilemap` cell can flip its tile: add `Tilemap.FLIP_X`, `FLIP_Y` or both to its number. `Tilemap` also has `spacing` and `margin`, for a tileset with gaps between and around its tiles. See [Tilemaps](https://koyfc.github.io/FriedEngine/architecture/tilemaps/).
 - A project can bring its own C++: `fried_add_game()` includes `native/native.cmake` when the project has one. See [A project's own C++](https://koyfc.github.io/FriedEngine/architecture/project-native/).
