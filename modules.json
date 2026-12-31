@@ -154,6 +154,10 @@
           "web",
           "android"
         ],
+        "classes": [
+          "RecastNavigation",
+          "NavigationNative"
+        ],
         "native": "recast",
         "label": "Recast"
       },

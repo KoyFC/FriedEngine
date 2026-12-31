@@ -5,6 +5,7 @@ import fried.scene.PlatformList;
 import fried.scene.Scene;
 
 // The 3D physics world of a scene, made when the first body or collider asks for it: a jolt one on the platforms the project runs on jolt, and the kinematic one everywhere else.
+@:allow(fried.navigation3d)
 class Physics3DBackend {
 	public static function of(scene:Scene):Null<PhysicsBackend3D> {
 		if (scene == null) {
