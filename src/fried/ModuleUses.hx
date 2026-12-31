@@ -195,6 +195,20 @@ class ModuleUses {
 		return null;
 	}
 
+	// The module's default, or for one that is off by default a backend that turns it on.
+	static function backendToTurnOn(module:String):String {
+		var data:Dynamic = Reflect.field(manifest, module);
+		var backends:Dynamic = Reflect.field(data, "backends");
+		var names = [Reflect.field(data, "default")].concat(Reflect.fields(backends));
+		for (name in names) {
+			var backend:Dynamic = Reflect.field(backends, name);
+			if (Reflect.field(backend, "off") != true && Reflect.field(backend, "planned") != true) {
+				return name;
+			}
+		}
+		return names[0];
+	}
+
 	static function checkName(path:String, pos:Position):Void {
 		var module = offModuleOf(path);
 		if (module == null) {
@@ -210,7 +224,7 @@ class ModuleUses {
 		var needed = [];
 		var required:Null<String> = module;
 		while (required != null && offModules.indexOf(required) >= 0) {
-			needed.unshift('"modules.$required" to ${Reflect.field(Reflect.field(manifest, required), "default")}');
+			needed.unshift('"modules.$required" to ${backendToTurnOn(required)}');
 			required = Reflect.field(Reflect.field(manifest, required), "requires");
 		}
 		Context.reportError('$name belongs to $module, which is off in project.fried. Set ${needed.join(" and ")}, or remove its uses.', pos);
