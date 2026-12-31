@@ -24,6 +24,9 @@ class Scene {
 
 	public var name:String;
 
+	// The asset path of the file it was loaded from, without its suffix, or null for a scene made otherwise. What is imported beside the file is found by it.
+	public var file(default, null):Null<String>;
+
 	public var camera(default, set):Null<Camera>;
 
 	// What the scene's meshes are drawn through. A scene has a camera or a camera3D, and two scenes loaded together give a game both.

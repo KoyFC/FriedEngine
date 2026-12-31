@@ -14,6 +14,15 @@ class SceneFiles {
 		return 'scenes/$name$COMPILED_SUFFIX';
 	}
 
+	public static function withoutSuffix(assetPath:String):String {
+		for (suffix in SOURCE_SUFFIXES.concat([COMPILED_SUFFIX])) {
+			if (StringTools.endsWith(assetPath, suffix)) {
+				return assetPath.substr(0, assetPath.length - suffix.length);
+			}
+		}
+		return assetPath;
+	}
+
 	// The name of the scene a source file holds, or null for a file that is not one.
 	public static function sceneName(fileName:String):Null<String> {
 		for (suffix in SOURCE_SUFFIXES) {

@@ -39,21 +39,21 @@ class SceneLoader {
 
 	// Builds the scene of a file under the game's assets for the platform that is running.
 	public static function load(assetPath:String, renderer:Renderer):Scene {
-		return build(SceneFiles.readPath(assetPath), renderer);
+		return build(SceneFiles.readPath(assetPath), renderer, true, SceneFiles.withoutSuffix(assetPath));
 	}
 
 	// Builds the scene with the name the project lists, wherever its data is kept.
 	public static function loadNamed(name:String, renderer:Renderer):Scene {
-		return build(SceneFiles.read(name), renderer);
+		return build(SceneFiles.read(name), renderer, true, 'scenes/$name');
 	}
 
 	// Components start once every object and reference exists, unless the caller only wants to look at the scene, as the editor does.
-	public static function build(data:Dynamic, renderer:Renderer, startComponents:Bool = true):Scene {
+	public static function build(data:Dynamic, renderer:Renderer, startComponents:Bool = true, ?file:String):Scene {
 		var outer = Component.waitingToStart;
 		var waiting:Array<Component> = [];
 		Component.waitingToStart = waiting;
 		var scene = try {
-			assemble(data, renderer);
+			assemble(data, renderer, file);
 		} catch (error:Dynamic) {
 			Component.waitingToStart = outer;
 			throw error;
@@ -74,11 +74,12 @@ class SceneLoader {
 		}
 	}
 
-	static function assemble(data:Dynamic, renderer:Renderer):Scene {
+	static function assemble(data:Dynamic, renderer:Renderer, file:Null<String>):Scene {
 		var sceneName = FieldCodec.toText(FieldCodec.get(data, "name"), "name");
 		checkVersion(data, sceneName);
 
 		var scene = new Scene(sceneName);
+		scene.file = file;
 		scene.setView(renderer.width, renderer.height);
 		var context = new LoadContext(renderer);
 		var references:Array<PendingReferences> = [];
