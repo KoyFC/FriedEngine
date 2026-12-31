@@ -1,0 +1,2 @@
+wrote scenes/main.navmesh
+main -8 0 0 8 0 0: whole -8.0,0.1,0.0 8.0,0.1,0.0

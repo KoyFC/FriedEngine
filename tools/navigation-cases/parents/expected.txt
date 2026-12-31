@@ -1,0 +1,5 @@
+wrote scenes/main.navmesh
+main 0 1 -10 0 1 -19: whole 0.0,1.1,-10.0 0.0,1.1,-19.0
+main 0 1 -10 9 1 -10: none
+main 30 1 -4 35 1 -4: whole 30.0,0.6,-4.0 35.0,0.6,-4.0
+main 30 1 -4 30 1 1: none

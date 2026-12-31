@@ -1,0 +1,1 @@
+fried_import: assets/scenes/main.scene.yaml: the level is too large for this cellSize: 25002 by 25002 cells, with at most 4000000. Use a larger cellSize or a smaller level

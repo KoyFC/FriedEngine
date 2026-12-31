@@ -1,0 +1,28 @@
+version: 3
+objects:
+  - id: root
+    transform: {type: Transform3D}
+    children:
+      - id: mesh
+        transform: {type: Transform3D}
+        components:
+          - {type: NavigationMesh3D}
+      - id: outer
+        transform: {type: Transform3D, rotationY: 90, scaleX: 2, scaleY: 2, scaleZ: 2}
+        children:
+          - id: inner
+            transform: {type: Transform3D, x: 5, scaleX: 10, scaleZ: 2}
+            children:
+              - id: floor
+                transform: {type: Transform3D}
+                components:
+                  - {type: Collider3D}
+      - id: body
+        transform: {type: Transform3D, x: 30, rotationY: 90}
+        children:
+          - id: shape
+            transform: {type: Transform3D, x: 4, rotationY: 45}
+            components:
+              - {type: Collider3D, sizeX: 2, sizeZ: 12}
+        components:
+          - {type: Body3D, bodyType: Static}

@@ -1,0 +1,49 @@
+version: 3
+objects:
+  - id: root
+    transform: {type: Transform3D}
+    children:
+      - id: mesh
+        transform: {type: Transform3D}
+        components:
+          - {type: NavigationMesh3D}
+      - id: floor
+        transform: {type: Transform3D, y: -0.5}
+        components:
+          - {type: Collider3D, sizeX: 20, sizeY: 1, sizeZ: 8}
+      - id: dynamic
+        transform: {type: Transform3D, x: -5, y: 1.5}
+        components:
+          - {type: Collider3D, sizeX: 1, sizeY: 3, sizeZ: 9}
+          - {type: Body3D, bodyType: Dynamic}
+      - id: kinematic
+        transform: {type: Transform3D, x: -3, y: 1.5}
+        components:
+          - {type: Collider3D, sizeX: 1, sizeY: 3, sizeZ: 9}
+          - {type: Body3D}
+      - id: trigger
+        transform: {type: Transform3D, x: -1, y: 1.5}
+        components:
+          - {type: Collider3D, sizeX: 1, sizeY: 3, sizeZ: 9, isTrigger: true}
+      - id: layer
+        transform: {type: Transform3D, x: 1, y: 1.5}
+        components:
+          - {type: Collider3D, sizeX: 1, sizeY: 3, sizeZ: 9, collisionLayer: 2}
+      - id: disabled
+        transform: {type: Transform3D, x: 3, y: 1.5}
+        components:
+          - {type: Collider3D, sizeX: 1, sizeY: 3, sizeZ: 9, enabled: false}
+      - id: inactive
+        transform: {type: Transform3D, x: 5, y: 1.5}
+        active: false
+        components:
+          - {type: Collider3D, sizeX: 1, sizeY: 3, sizeZ: 9}
+      - id: moving
+        transform: {type: Transform3D, x: 6, y: 1.5}
+        children:
+          - id: shape
+            transform: {type: Transform3D}
+            components:
+              - {type: Collider3D, sizeX: 1, sizeY: 3, sizeZ: 9}
+        components:
+          - {type: Body3D}

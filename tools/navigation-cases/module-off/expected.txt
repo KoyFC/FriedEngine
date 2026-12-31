@@ -1,0 +1,1 @@
+fried_import: assets/scenes/main.scene.yaml: left out 1 component of navigation3d, which pc does not use

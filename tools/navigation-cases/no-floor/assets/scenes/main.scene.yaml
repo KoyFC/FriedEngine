@@ -1,0 +1,13 @@
+version: 3
+objects:
+  - id: root
+    transform: {type: Transform3D}
+    children:
+      - id: mesh
+        transform: {type: Transform3D}
+        components:
+          - {type: NavigationMesh3D}
+      - id: zone
+        transform: {type: Transform3D}
+        components:
+          - {type: Collider3D, isTrigger: true}

@@ -1,0 +1,1 @@
+fried_import: assets/scenes/main.scene.yaml: there is no floor to walk on, so no .navmesh is written. Check that the colliders are static, not triggers and on a layer of collisionMask, and agentRadius, agentHeight and maxSlope

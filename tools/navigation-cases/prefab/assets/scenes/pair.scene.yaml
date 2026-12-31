@@ -1,0 +1,7 @@
+version: 3
+objects:
+  - id: pair
+    transform: {type: Transform3D}
+    children:
+      - {id: a, instance: tile}
+      - {id: b, instance: tile, transform: {x: 4}}
