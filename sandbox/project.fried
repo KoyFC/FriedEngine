@@ -38,6 +38,7 @@ input:
       name: Gameplay
 modules:
   physics2d: box2d
+  navigation3d: recast
   physics3d: jolt
 name: Fried Sandbox
 organization: Fried Engine

@@ -166,7 +166,8 @@ class SandboxShell extends Component {
 		}
 
 		// The face buttons turn the camera of the 3D scene, so R1 changes scene there, and the actions the buttons are bound to are left off while it is shown.
-		var is3D = SceneManager.activeName == "sandbox_3d" || SceneManager.activeName == "sandbox_physics3d";
+		var is3D = SceneManager.activeName == "sandbox_3d" || SceneManager.activeName == "sandbox_physics3d"
+			|| SceneManager.activeName == "sandbox_navigation";
 		if (is3D != was3D) {
 			was3D = is3D;
 			if (is3D) {
@@ -220,7 +221,7 @@ class SandboxShell extends Component {
 	}
 
 	function loadNextScene():Void {
-		var screens = ["sandbox", "sandbox_3d", "sandbox_html", "sandbox_ldtk", "sandbox_physics", "sandbox_physics3d"];
+		var screens = ["sandbox", "sandbox_3d", "sandbox_html", "sandbox_ldtk", "sandbox_navigation", "sandbox_physics", "sandbox_physics3d"];
 		var next = screens[(screens.indexOf(SceneManager.activeName) + 1) % screens.length];
 		Log.info('Loading scene $next' + memoryNote());
 		SceneManager.load(next);

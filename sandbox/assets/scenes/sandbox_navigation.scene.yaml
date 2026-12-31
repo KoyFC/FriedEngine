@@ -1,0 +1,123 @@
+version: 3
+name: Sandbox Navigation
+camera: camera
+objects:
+  - id: navigation-root
+    name: Navigation
+    components:
+      # a body does not step up, so the mesh only climbs what a capsule rolls over: the ramp is taken from its foot
+      - {type: NavigationMesh3D, maxClimb: 0.1}
+    children:
+      - id: camera
+        name: Camera
+        transform: {type: Transform3D, y: 11, z: -4, rotationX: 46}
+        components:
+          - {type: Camera3D}
+      - id: light
+        name: Light
+        transform: {type: Transform3D, rotationX: 33, rotationY: -21.8}
+        components:
+          - {type: Light, ambient: 0.3}
+      - id: floor
+        name: Floor
+        transform: {type: Transform3D, y: -0.5, z: 6}
+        components:
+          - type: MeshRenderer
+            mesh:
+              type: BoxMesh
+              material:
+                type: StandardMaterial3D
+                albedoColor: {r: 90, g: 90, b: 110, a: 255}
+              sizeX: 14
+              sizeY: 1
+              sizeZ: 12
+          - {type: Collider3D, sizeX: 14, sizeY: 1, sizeZ: 12}
+      - id: wall
+        name: Wall
+        transform: {type: Transform3D, x: -1.5, y: 0.6, z: 5}
+        components:
+          - type: MeshRenderer
+            mesh:
+              type: BoxMesh
+              material:
+                type: StandardMaterial3D
+                albedoColor: {r: 240, g: 200, b: 80, a: 255}
+              sizeX: 6
+              sizeY: 1.2
+              sizeZ: 0.6
+          - {type: Collider3D, sizeX: 6, sizeY: 1.2, sizeZ: 0.6}
+      - id: block
+        name: Block
+        transform: {type: Transform3D, x: -2.5, y: 0.6, z: 8.5, rotationY: 30}
+        components:
+          - type: MeshRenderer
+            mesh:
+              type: BoxMesh
+              material:
+                type: StandardMaterial3D
+                albedoColor: {r: 240, g: 200, b: 80, a: 255}
+              sizeX: 1.6
+              sizeY: 1.2
+              sizeZ: 1.6
+          - {type: Collider3D, sizeX: 1.6, sizeY: 1.2, sizeZ: 1.6}
+      - id: post
+        name: Post
+        transform: {type: Transform3D, x: 1.5, y: 1, z: 7.5}
+        components:
+          - type: MeshRenderer
+            mesh:
+              type: BoxMesh
+              material:
+                type: StandardMaterial3D
+                albedoColor: {r: 80, g: 160, b: 240, a: 255}
+              sizeX: 1
+              sizeY: 2
+              sizeZ: 1
+          - {type: Collider3D, sizeX: 1, sizeY: 2, sizeZ: 1}
+      - id: platform
+        name: Platform
+        transform: {type: Transform3D, x: 4, y: 0.6, z: 10.5}
+        components:
+          - type: MeshRenderer
+            mesh:
+              type: BoxMesh
+              material:
+                type: StandardMaterial3D
+                albedoColor: {r: 130, g: 150, b: 130, a: 255}
+              sizeX: 4
+              sizeY: 1.2
+              sizeZ: 3
+          - {type: Collider3D, sizeX: 4, sizeY: 1.2, sizeZ: 3}
+      - id: ramp
+        name: Ramp
+        transform: {type: Transform3D, x: 4, y: 0.507, z: 7.537, rotationX: -21.8}
+        components:
+          - type: MeshRenderer
+            mesh:
+              type: BoxMesh
+              material:
+                type: StandardMaterial3D
+                albedoColor: {r: 130, g: 150, b: 130, a: 255}
+              sizeX: 2.4
+              sizeY: 0.2
+              sizeZ: 3.231
+          - {type: Collider3D, sizeX: 2.4, sizeY: 0.2, sizeZ: 3.231}
+      - id: walker
+        name: Walker
+        transform: {type: Transform3D, x: 5, y: 0.8, z: 2}
+        components:
+          - {type: Body3D, bodyType: Dynamic, fixedRotation: true}
+          - type: MeshRenderer
+            mesh:
+              type: CapsuleMesh
+              material:
+                type: StandardMaterial3D
+                albedoColor: {r: 230, g: 90, b: 80, a: 255}
+              radius: 0.3
+              height: 1.6
+          - {type: Collider3D, shape: Capsule, sizeX: 0.6, sizeY: 1.6, sizeZ: 0.6}
+          - {type: NavigationAgent3D, speed: 3}
+      - id: demo
+        name: Demo
+        components:
+          - {type: NavigationDemo, walker: walker}
