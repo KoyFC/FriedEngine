@@ -25,6 +25,7 @@ These pages describe the decisions behind what is currently implemented, and why
 - [Meshes, materials and models](meshes.md)
 - [Collisions](collisions.md)
 - [2D physics with Box2D](physics-2d-box2d.md)
+- [3D physics](physics-3d.md)
 - [3D navigation](navigation-3d.md)
 - [Modules](modules.md)
 - [Build profiles](build-profiles.md)
