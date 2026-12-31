@@ -1,12 +1,13 @@
 # Modules
 
-A module is a feature that does not work the same on every platform, or that a program can do without: scenes, 2D physics, 3D physics and audio. Each has backends, and each backend lists the platforms it runs on. `modules.json` at the root of the engine is the manifest.
+A module is a feature that does not work the same on every platform, or that a program can do without: scenes, 2D physics, 3D physics, 3D navigation and audio. Each has backends, and each backend lists the platforms it runs on. `modules.json` at the root of the engine is the manifest.
 
 | Module | Backends | Requires | Packages | Components | Notes |
 |---|---|---|---|---|---|
 | `scenes` | `native` (default, everywhere), `none` | | `fried.scene`, `fried.ui`, `fried.resources`, `fried.graphics3d` | | |
 | `physics2d` | `kinematic` (default, everywhere), `box2d` (pc, vita, switch, 3ds, web, android), `none` | `scenes` | `fried.physics2d` | `Body2D`, `Collider2D` | See [2D physics with Box2D](physics-2d-box2d.md). |
 | `physics3d` | `kinematic` (default, everywhere), `jolt` (pc, switch, 3ds, vita, web, android), `none` | `scenes` | `fried.physics3d` | `Body3D`, `Collider3D` | See [3D physics](physics-3d.md). |
+| `navigation3d` | `none` (default, everywhere), `recast` (pc, switch, vita, 3ds, web, android) | `physics3d` | `fried.navigation3d` | `NavigationMesh3D`, `NavigationAgent3D` | See [3D navigation](navigation-3d.md). |
 | `audio` | `native` (default, everywhere), `none` | | `fried.audio` | | On the fx-CG50 `native` is degraded: sounds play silently and audio files are left out. |
 
 A module has a `default` backend and `backends`, and for a person a `label` and a `description`. It may name the module it `requires`, the Haxe `packages` that are only for it and the `components` that exist only while it is on. A backend has a `label`, and `off` marks `none`.

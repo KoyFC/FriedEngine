@@ -136,5 +136,32 @@
         "off": true
       }
     }
+  },
+  "navigation3d": {
+    "label": "3D navigation",
+    "description": "Navigation meshes and pathfinding for 3D scenes.",
+    "default": "none",
+    "requires": "physics3d",
+    "packages": ["fried.navigation3d"],
+    "components": ["NavigationMesh3D", "NavigationAgent3D"],
+    "backends": {
+      "recast": {
+        "platforms": [
+          "pc",
+          "switch",
+          "vita",
+          "3ds",
+          "web",
+          "android"
+        ],
+        "native": "recast",
+        "label": "Recast"
+      },
+      "none": {
+        "platforms": "all",
+        "label": "Off",
+        "off": true
+      }
+    }
   }
 }

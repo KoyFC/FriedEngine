@@ -1,4 +1,4 @@
 {
-  "pc": {"scenes": "native", "physics2d": "kinematic", "physics3d": "jolt", "audio": "native"},
-  "web": {"scenes": "native", "physics2d": "kinematic", "physics3d": "kinematic", "audio": "native"}
+  "pc": {"scenes": "native", "physics2d": "kinematic", "physics3d": "jolt", "audio": "native", "navigation3d": "none"},
+  "web": {"scenes": "native", "physics2d": "kinematic", "physics3d": "kinematic", "audio": "native", "navigation3d": "none"}
 }

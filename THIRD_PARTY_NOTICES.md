@@ -32,6 +32,10 @@ Box2D 3.1.1, Copyright (c) 2022 Erin Catto, <https://github.com/erincatto/box2d>
 
 Jolt Physics 5.7.0, Copyright (c) 2021 Jorrit Rouwe, <https://github.com/jrouwe/JoltPhysics>, under the MIT License, whose text is in [`licenses/Jolt-MIT.txt`](licenses/Jolt-MIT.txt). It is downloaded as a release tarball by `cmake/Jolt.cmake` and linked only into a game whose project chooses the `jolt` backend of the `physics3d` module for some platform.
 
+## Recast Navigation
+
+Recast Navigation 1.6.0, Copyright (c) 2009 Mikko Mononen, <https://github.com/recastnavigation/recastnavigation>, under the Zlib License, whose text is in [`licenses/Recast-Zlib.txt`](licenses/Recast-Zlib.txt). It is downloaded as a release tarball by `cmake/Recast.cmake`. A game whose project chooses the `recast` backend of the `navigation3d` module for some platform links Detour; Recast is linked only by the asset import tool and the editor's player.
+
 ## hxcpp
 
 hxcpp 4.3.2, <https://github.com/HaxeFoundation/hxcpp>, whose runtime sources are compiled into every game. Its `LICENSE.txt` is a BSD style licence, Copyright (c) 2008 by the contributors, and refers to the individual source files for additional licence information.
