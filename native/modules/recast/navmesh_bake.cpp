@@ -217,7 +217,12 @@ namespace fried_navmesh
         {
             hash = hashBytes(&primitive.m_shape, sizeof(primitive.m_shape), hash);
             hash = hashBytes(primitive.m_size, sizeof(primitive.m_size), hash);
-            hash = hashBytes(primitive.m_matrix, sizeof(primitive.m_matrix), hash);
+            for (double value : primitive.m_matrix)
+            {
+                // Without the sign of a zero, which shapes nothing and which the importer and the engine can come to differ in.
+                const double unsignedZero = value + 0.0;
+                hash = hashBytes(&unsignedZero, sizeof(unsignedZero), hash);
+            }
         }
         return hash;
     }
