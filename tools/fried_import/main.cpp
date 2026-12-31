@@ -18,6 +18,7 @@
 #include "model/model_convert.h"
 #include "migrate_scenes.h"
 #include "modules.h"
+#include "navigation_bake.h"
 #include "project_profiles.h"
 #include "scene_compile.h"
 
@@ -542,6 +543,23 @@ int main(int argc, char **argv)
             destination = fs::path(output) / relative.parent_path() / (sceneName + ".fscene");
         }
         expected.insert(destination.lexically_normal());
+
+        // Baked from more than the scene's file, so it is worked out each time and written when what it comes from changed.
+        if (!sceneName.empty() && modules.backendOf("navigation3d") == "recast")
+        {
+            fs::path navmesh = fs::path(destination).replace_extension(".navmesh");
+            bool isDue = false;
+            std::string navigationError;
+            if (!fried_import::bakeNavigation(input, entry.path(), navmesh, modules, &isDue, &navigationError))
+            {
+                std::cerr << "fried_import: " << entry.path().string() << ": " << navigationError << "\n";
+                ++failures;
+            }
+            if (isDue)
+            {
+                expected.insert(navmesh.lexically_normal());
+            }
+        }
 
         fs::path sidecar = entry.path();
         sidecar += ".import";

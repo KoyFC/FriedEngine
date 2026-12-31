@@ -6,11 +6,14 @@
 # for the packaging steps that list them, as well as before every build so an
 # edited asset or sidecar arrives.
 
-# fried_build_import_tool(<out_tool_var>)
+# fried_build_import_tool(<out_tool_var> [<with_recast>])
 #
 # Builds tools/fried_import for this machine and gives the path of the program.
 # Reading project.fried needs it, since CMake cannot read YAML, so it exists
-# before the assets are imported and for the editor's player too.
+# before the assets are imported and for the editor's player too. with_recast
+# builds it with what bakes navigation meshes, or without, and a call that does
+# not say leaves it as it was, since which modules a project uses is only known
+# once the tool has read it.
 function(fried_build_import_tool out_tool)
     get_filename_component(_engine_dir "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/.." ABSOLUTE)
     set(_tool_dir ${CMAKE_BINARY_DIR}/fried_import_tool)
@@ -25,12 +28,28 @@ function(fried_build_import_tool out_tool)
         endif()
     endif()
 
-    # A configured tool tree regenerates itself when the tool's own CMakeLists.txt changes, so it is only configured when there is none, and one that fails to build is made again from nothing.
+    set(_options "")
+    set(_changed FALSE)
+    if(ARGC GREATER 1)
+        set(_cached "")
+        if(EXISTS ${_tool_dir}/CMakeCache.txt)
+            file(STRINGS ${_tool_dir}/CMakeCache.txt _cached REGEX "^FRIED_IMPORT_RECAST:BOOL=")
+        endif()
+        if(NOT _cached STREQUAL "FRIED_IMPORT_RECAST:BOOL=${ARGV1}")
+            set(_changed TRUE)
+        endif()
+        set(_options -DFRIED_IMPORT_RECAST=${ARGV1})
+        if(FRIED_DEPS_CACHE)
+            list(APPEND _options -DFRIED_DEPS_CACHE=${FRIED_DEPS_CACHE})
+        endif()
+    endif()
+
+    # A configured tool tree regenerates itself when the tool's own CMakeLists.txt changes, so it is only configured when there is none or an option changes, and one that fails to build is made again from nothing.
     foreach(_attempt 1 2)
         set(_configured 0)
-        if(NOT EXISTS ${_tool_dir}/CMakeCache.txt)
+        if(_changed OR NOT EXISTS ${_tool_dir}/CMakeCache.txt)
             execute_process(
-                COMMAND ${_host_env} ${CMAKE_COMMAND} -S ${_engine_dir}/tools/fried_import -B ${_tool_dir}
+                COMMAND ${_host_env} ${CMAKE_COMMAND} -S ${_engine_dir}/tools/fried_import -B ${_tool_dir} ${_options}
                 RESULT_VARIABLE _configured
                 OUTPUT_QUIET
                 ERROR_VARIABLE _tool_log
@@ -85,7 +104,13 @@ endfunction()
 # Adds <target>_import and remembers where each root's imported copy is for
 # fried_imported_dir(). The copies are under the build tree, a folder per root.
 function(fried_import_assets target_name platform engine_assets game_assets)
-    fried_build_import_tool(_tool)
+    set(_with_recast OFF)
+    file(READ ${CMAKE_BINARY_DIR}/modules.json _modules)
+    string(JSON _navigation ERROR_VARIABLE _no_navigation GET "${_modules}" active navigation3d)
+    if(_navigation STREQUAL "recast")
+        set(_with_recast ON)
+    endif()
+    fried_build_import_tool(_tool ${_with_recast})
     set(_imported ${CMAKE_BINARY_DIR}/imported)
 
     foreach(_root engine game)

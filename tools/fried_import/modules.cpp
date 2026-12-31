@@ -74,6 +74,14 @@ namespace fried_import
         m_platform = platform;
         m_rules.clear();
         const Value *chosen = active.find("active");
+        m_backends.clear();
+        if (chosen != nullptr)
+        {
+            for (const auto &[name, backend] : chosen->m_object)
+            {
+                m_backends[name] = backend.m_string;
+            }
+        }
         for (const auto &[moduleName, module] : manifest.m_object)
         {
             const Value *chosenName = chosen == nullptr ? nullptr : chosen->find(moduleName);
@@ -153,6 +161,12 @@ namespace fried_import
             }
         }
         return std::string();
+    }
+
+    std::string ModuleFilter::backendOf(const std::string &module) const
+    {
+        auto found = m_backends.find(module);
+        return found == m_backends.end() ? std::string() : found->second;
     }
 
     void removeLeftOutComponents(Value *scene, const ModuleFilter &filter, std::map<std::string, int> *counts)
