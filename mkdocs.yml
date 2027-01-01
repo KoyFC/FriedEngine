@@ -88,6 +88,7 @@ nav:
   - Development:
       - development/index.md
       - development/3d-roadmap.md
+      - development/toon-and-shaders.md
       - development/editor-roadmap.md
       - development/ds-3d-measurements.md
       - development/physics-backends.md

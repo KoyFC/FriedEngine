@@ -31,6 +31,7 @@ All notable changes to Fried Engine are written here, newest version first.
 - Meshes show the image of their surfaces on the DS, 3DS and Vita, as they do on the PC and the Switch, and `Texture.averageColor` reports the mean color of an image where a renderer fills a textured triangle with one color.
 
 ### Fixed
+- Building SDL for the first time runs no more compilers at once than the machine has processors and memory for, or than `CMAKE_BUILD_PARALLEL_LEVEL` says.
 - Each face of a `BoxMesh` shows the whole image, where it showed a third by a half of it.
 - The Vita build links with Box2D, which its relocations did not allow.
 - The sandbox's player went through the posts on Box2D, because its `Body2D` was on a sibling of its collider and not on its object.

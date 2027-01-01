@@ -4,7 +4,7 @@ Software 3D in Haxe, drawn with `fillTriangles()`, or meshes drawn by the render
 
 ## Later
 
-- Smooth shading, with normals in a mesh and in the files that have them
+- Smooth shading, with normals in a mesh and in the files that have them, then a toon material and shaders of a game, as [designed here](toon-and-shaders.md)
 - Point lights, vertex colors
 - A material for each surface of a model that an object can replace, and not only all of them
 - Parenting a mesh under another mesh, and keeping the nodes of a glTF scene as objects
