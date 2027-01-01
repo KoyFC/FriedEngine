@@ -75,8 +75,9 @@ function(_fried_install_pc_sdl2 prefix)
     if(NOT _result EQUAL 0)
         message(FATAL_ERROR "Configuring SDL2 failed")
     endif()
+    fried_build_jobs(_jobs)
     foreach(_config IN LISTS _configs)
-        execute_process(COMMAND ${CMAKE_COMMAND} --build "${_build_dir}" --config ${_config} --parallel
+        execute_process(COMMAND ${CMAKE_COMMAND} --build "${_build_dir}" --config ${_config} --parallel ${_jobs}
             RESULT_VARIABLE _result)
         if(NOT _result EQUAL 0)
             message(FATAL_ERROR "Building SDL2 failed")
